@@ -45,7 +45,7 @@ export function BudgetView({ build }: { build: Build }) {
       <section className="grid grid-cols-[1fr_1fr_1.3fr] gap-4">
         <div>
           <label className="text-[12px] text-muted-foreground">Target</label>
-          <MoneyInput value={build.budget.target} onCommit={(v) => v && update((b) => void (b.target = v))} />
+          <MoneyInput value={build.budget.target} placeholder="No fixed budget" onCommit={(v) => update((b) => void (b.target = v ?? 0))} />
         </div>
         <div>
           <label className="text-[12px] text-muted-foreground">Hard limit</label>
@@ -65,8 +65,10 @@ export function BudgetView({ build }: { build: Build }) {
 
       <section className="grid grid-cols-3 gap-3">
         {[
-          { label: "Spent", value: kr(s.total) },
-          { label: s.remaining >= 0 ? "Left to target" : "Over target", value: kr(Math.abs(s.remaining)), tone: s.remaining < 0 ? "text-bad" : "" },
+          { label: s.ownedValue ? "New parts" : "Spent", value: kr(s.total) },
+          s.noBudget
+            ? { label: "Budget", value: "None set", tone: "text-muted-foreground" }
+            : { label: s.remaining >= 0 ? "Left to target" : "Over target", value: kr(Math.abs(s.remaining)), tone: s.remaining < 0 ? "text-bad" : "" },
           { label: "Parts", value: String(build.parts.reduce((a, p) => a + p.quantity, 0)) },
         ].map((c) => (
           <div key={c.label} className="rounded-lg bg-panel p-4">

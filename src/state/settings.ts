@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { getBridge, type Settings } from "@/lib/bridge";
+import { cliStatus } from "@/lib/cliBridge";
 
 interface SettingsState extends Required<Pick<Settings, "depth" | "theme" | "provider">> {
   apiKey: string;
@@ -26,6 +27,14 @@ export const useSettings = create<SettingsState>()((set, get) => ({
       onboarded: s.onboarded ?? false,
       loaded: true,
     });
+    // First run without a key: use the person's own Claude plan if Claude Code is signed in.
+    if (!s.provider && !s.apiKey) {
+      void cliStatus()
+        .then((st) => {
+          if (st.found && st.loggedIn && !get().apiKey) void get().save({ provider: "subscription" });
+        })
+        .catch(() => {});
+    }
   },
   async save(patch) {
     set(patch as Partial<SettingsState>);

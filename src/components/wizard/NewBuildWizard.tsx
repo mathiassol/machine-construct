@@ -1,7 +1,8 @@
-import { ArrowLeft, Check, Sparkles } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, MonitorDown, Sparkles } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
 import { KindIcon } from "@/components/common/KindIcon";
+import { ImportFlow } from "./ImportFlow";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -102,6 +103,8 @@ export function NewBuildWizard() {
   const [notes, setNotes] = useState("");
   const [name, setName] = useState("");
   const [draft, setDraft] = useState(true);
+  const [importing, setImporting] = useState(false);
+  const [noBudget, setNoBudget] = useState(false);
 
   useEffect(() => {
     if (open) {
@@ -111,6 +114,8 @@ export function NewBuildWizard() {
       setNotes("");
       setName("");
       setDraft(true);
+      setImporting(false);
+      setNoBudget(false);
     }
   }, [open]);
 
@@ -124,7 +129,8 @@ export function NewBuildWizard() {
 
   const finish = () => {
     const max = Math.round(target * (FLEX.find((f) => f.value === flex)?.maxFactor ?? 1.1));
-    const id = useBuilds.getState().create({ name: name.trim() || suggestedName, kind, useCase: useCase.trim(), budget: { target, max, flexibility: flex } });
+    const budget = noBudget ? { target: 0, flexibility: "open" as const } : { target, max, flexibility: flex };
+    const id = useBuilds.getState().create({ name: name.trim() || suggestedName, kind, useCase: useCase.trim(), budget });
     useBuilds.getState().update(id, (d) => {
       for (const t of prefs) {
         const p = PREFS.find((x) => x.text === t);
@@ -143,22 +149,37 @@ export function NewBuildWizard() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[640px]">
         <div className="flex items-center gap-3 border-b px-6 py-4">
-          <DialogTitle className="text-[15px] font-semibold">New build</DialogTitle>
+          <DialogTitle className="text-[15px] font-semibold">{importing ? "Import this computer" : "New build"}</DialogTitle>
           <DialogDescription className="sr-only">Set up a new machine in four steps.</DialogDescription>
-          <ol className="ml-auto flex items-center gap-1.5 pr-8">
+          <ol className={cn("ml-auto flex items-center gap-1.5 pr-8", importing && "invisible")}>
             {STEPS.map((s, i) => (
               <li key={s} className={cn("h-1.5 rounded-full transition-all", i === step ? "w-6 bg-foreground" : i < step ? "w-1.5 bg-foreground/60" : "w-1.5 bg-border")} aria-label={s} />
             ))}
           </ol>
         </div>
 
+        {importing ? (
+          <ImportFlow onBack={() => setImporting(false)} />
+        ) : (
+        <>
         <div className="relative min-h-[380px] px-6 py-6">
           <AnimatePresence mode="wait" initial={false}>
             <motion.div key={step} initial={{ opacity: 0, x: 12 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -12 }} transition={{ duration: 0.16 }}>
               {step === 0 && (
                 <>
-                  <h2 className="text-lg font-semibold tracking-tight">What are you building?</h2>
-                  <div className="mt-5 grid grid-cols-3 gap-2">
+                  <button
+                    onClick={() => setImporting(true)}
+                    className="flex w-full items-center gap-4 rounded-lg border border-trace/40 bg-trace-soft p-4 text-left transition-colors hover:border-trace"
+                  >
+                    <MonitorDown className="size-6 shrink-0 text-trace" />
+                    <div className="flex-1">
+                      <div className="text-[14px] font-medium">Upgrade this computer</div>
+                      <div className="text-[12.5px] text-muted-foreground">Scan the parts in the PC you're using, then see what's worth upgrading first.</div>
+                    </div>
+                    <ChevronRight className="size-4 text-muted-foreground" />
+                  </button>
+                  <h2 className="mt-6 text-lg font-semibold tracking-tight">Or start a new build</h2>
+                  <div className="mt-4 grid grid-cols-3 gap-2">
                     {KINDS.map(({ kind: k, blurb }) => (
                       <button
                         key={k}
@@ -210,6 +231,14 @@ export function NewBuildWizard() {
                 <>
                   <h2 className="text-lg font-semibold tracking-tight">What's the budget?</h2>
                   <p className="mt-1 text-[13px] text-muted-foreground">For the parts, in Norwegian kroner. You can change it any time.</p>
+                  <div className="mt-4 flex gap-1.5">
+                    <Chip active={!noBudget} onClick={() => setNoBudget(false)}>Set a budget</Chip>
+                    <Chip active={noBudget} onClick={() => setNoBudget(true)}>No fixed budget</Chip>
+                  </div>
+                  {noBudget ? (
+                    <p className="mt-6 text-[13px] text-muted-foreground">The assistant will suggest good-value picks and show what they cost. You can add a budget later.</p>
+                  ) : (
+                  <>
                   <div className="mt-6 flex items-baseline gap-2">
                     <Input
                       inputMode="numeric"
@@ -239,6 +268,8 @@ export function NewBuildWizard() {
                       </button>
                     ))}
                   </div>
+                  </>
+                  )}
                 </>
               )}
 
@@ -292,6 +323,8 @@ export function NewBuildWizard() {
             <Button onClick={finish}>{draft && hasKey ? "Create and draft" : "Create build"}</Button>
           )}
         </div>
+        </>
+        )}
       </DialogContent>
     </Dialog>
   );

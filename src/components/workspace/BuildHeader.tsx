@@ -1,4 +1,7 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, ClipboardCopy, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { partsListMarkdown } from "@/lib/exportList";
 import { useEffect, useState } from "react";
 import { useCompat } from "@/components/common/BuildStatusDot";
 import { KindIcon } from "@/components/common/KindIcon";
@@ -65,13 +68,31 @@ export function BuildHeader({ build }: { build: Build }) {
       <button onClick={() => useUI.getState().setTab("budget")} className={cn("flex w-56 shrink-0 flex-col gap-1 rounded-md px-2 py-1 text-left hover:bg-accent/60", flash && "trace-flash")}>
         <div className="flex items-baseline justify-between text-[13px]">
           <span className="font-medium tabular-nums">{kr(b.total)}</span>
-          <span className="text-[12px] text-muted-foreground tabular-nums">of {kr(b.target)}</span>
+          <span className="text-[12px] text-muted-foreground tabular-nums">{b.noBudget ? (b.ownedValue ? "new parts, no budget" : "no fixed budget") : `of ${kr(b.target)}`}</span>
         </div>
-        <div className="relative h-1.5 overflow-hidden rounded-full bg-raised">
+        <div className={cn("relative h-1.5 overflow-hidden rounded-full bg-raised", b.noBudget && "opacity-0")}>
           <div className={cn("h-full rounded-full transition-[width] duration-500", b.overBy > 0 ? "bg-bad" : pct > 100 ? "bg-warn" : "bg-foreground/75")} style={{ width: `${Math.min(100, pct)}%` }} />
           {b.max && b.max > b.target && <div className="absolute inset-y-0 w-px bg-muted-foreground/60" style={{ left: `${Math.min(100, (b.target / b.max) * 100)}%` }} />}
         </div>
       </button>
+
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <button
+            onClick={() => {
+              void navigator.clipboard
+                .writeText(partsListMarkdown(build))
+                .then(() => toast("Parts list copied"))
+                .catch(() => toast.error("Couldn't copy to the clipboard"));
+            }}
+            className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground"
+            aria-label="Copy parts list"
+          >
+            <ClipboardCopy className="size-4" />
+          </button>
+        </TooltipTrigger>
+        <TooltipContent>Copy parts list</TooltipContent>
+      </Tooltip>
 
       <Popover>
         <PopoverTrigger asChild>

@@ -1,5 +1,5 @@
 import { SLOT_BY_ID } from "./categories";
-import { partTotal } from "./budget";
+import { spendOf } from "./budget";
 import type { Budget, Build, BuildKind, BuildPart } from "./types";
 
 export interface BuildDraft {
@@ -64,4 +64,4 @@ export function setQuantity(build: Build, partUid: string, quantity: number): Bu
   };
 }
 
-export const buildTotal = (b: Pick<Build, "parts">) => b.parts.reduce((a, p) => a + partTotal(p), 0);
+export const buildTotal = (b: Pick<Build, "parts">) => b.parts.reduce((a, p) => a + spendOf(p), 0);

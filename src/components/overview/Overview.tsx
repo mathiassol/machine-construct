@@ -82,9 +82,9 @@ function BuildTile({ build }: { build: Build }) {
 
       <div className="mt-4 flex items-baseline justify-between text-[13px]">
         <span className="font-medium">{kr(b.total)}</span>
-        <span className="text-muted-foreground">of {kr(b.target)}</span>
+        <span className="text-muted-foreground">{b.noBudget ? (b.ownedValue ? "upgrade, no budget" : "no fixed budget") : `of ${kr(b.target)}`}</span>
       </div>
-      <div className="mt-1.5 h-1 overflow-hidden rounded-full bg-raised">
+      <div className={cn("mt-1.5 h-1 overflow-hidden rounded-full bg-raised", b.noBudget && "opacity-0")}>
         <div className={cn("h-full rounded-full", b.overBy > 0 ? "bg-bad" : "bg-foreground/70")} style={{ width: `${pct}%` }} />
       </div>
       <div className={cn("mt-3 text-[12px]", STATUS_TONE[report.status])}>{build.parts.length ? STATUS_TEXT[report.status] : "Not started"}</div>

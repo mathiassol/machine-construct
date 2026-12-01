@@ -1,8 +1,8 @@
-import { AlertTriangle, ExternalLink, LineChart, Minus, Plus, Repeat2, Sparkles, Trash2, XCircle } from "lucide-react";
+import { AlertTriangle, ExternalLink, LineChart, Minus, Plus, Repeat2, Search, Sparkles, Trash2, XCircle } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useCompat } from "@/components/common/BuildStatusDot";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { partTotal } from "@/domain/budget";
+import { partTotal, spendOf } from "@/domain/budget";
 import { SLOTS, isEssential, type SlotDef } from "@/domain/categories";
 import type { Issue } from "@/domain/compat";
 import type { Build, BuildPart } from "@/domain/types";
@@ -104,12 +104,20 @@ function PartRow({ build, part, def, issues }: { build: Build; part: BuildPart; 
               </IconAction>
             </>
           )}
-          <IconAction label="Price history and timing" onClick={() => openVisual(build.id, "price_forecast", part.name, { product_id: part.productId })}>
-            <LineChart className="size-3.5" />
-          </IconAction>
-          <IconAction label="Swap for something else" onClick={() => void ui.openPicker(part.slot).catch(() => {})}>
-            <Repeat2 className="size-3.5" />
-          </IconAction>
+          {part.productId > 0 && (
+            <IconAction label="Price history and timing" onClick={() => openVisual(build.id, "price_forecast", part.name, { product_id: part.productId })}>
+              <LineChart className="size-3.5" />
+            </IconAction>
+          )}
+          {part.productId > 0 ? (
+            <IconAction label={part.owned ? "Look for an upgrade" : "Swap for something else"} onClick={() => void ui.openPicker(part.slot).catch(() => {})}>
+              <Repeat2 className="size-3.5" />
+            </IconAction>
+          ) : (
+            <IconAction label="Find it in the price list" onClick={() => void ui.openPicker(part.slot, { query: part.name }).catch(() => {})}>
+              <Search className="size-3.5" />
+            </IconAction>
+          )}
           {part.bestUrl && (
             <IconAction label={`Open at ${part.bestShop ?? "shop"}`} onClick={() => void openInShop(part.bestUrl)}>
               <ExternalLink className="size-3.5" />
@@ -119,15 +127,22 @@ function PartRow({ build, part, def, issues }: { build: Build; part: BuildPart; 
             <Trash2 className="size-3.5" />
           </IconAction>
         </div>
-        <div className="w-28 text-right">
-          <div className="text-[14px] font-medium tabular-nums">
-            {part.quantity > 1 && <span className="mr-1 text-[12px] font-normal text-muted-foreground">{part.quantity}×</span>}
-            {kr(partTotal(part))}
+        {part.owned ? (
+          <div className="w-28 text-right">
+            <div className="text-[13px] font-medium text-muted-foreground">In your PC</div>
+            <div className="truncate text-[12px] text-muted-foreground/80">{part.price != null ? `~${kr(partTotal(part))} new` : "Not in price list"}</div>
           </div>
-          <div className={cn("truncate text-[12px]", part.inStock === false ? "text-warn" : "text-muted-foreground")}>
-            {part.inStock === false ? "Not in stock" : part.bestShop ?? `${part.shopCount} shops`}
+        ) : (
+          <div className="w-28 text-right">
+            <div className="text-[14px] font-medium tabular-nums">
+              {part.quantity > 1 && <span className="mr-1 text-[12px] font-normal text-muted-foreground">{part.quantity}×</span>}
+              {kr(partTotal(part))}
+            </div>
+            <div className={cn("truncate text-[12px]", part.inStock === false ? "text-warn" : "text-muted-foreground")}>
+              {part.inStock === false ? "Not in stock" : part.bestShop ?? `${part.shopCount} shops`}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </motion.div>
   );
@@ -208,7 +223,10 @@ export function PartsSheet({ build }: { build: Build }) {
               Check physical fit
             </button>
           </div>
-          <div className="text-[15px] font-semibold tabular-nums">{kr(build.parts.reduce((a, p) => a + partTotal(p), 0))}</div>
+          <div className="flex items-baseline gap-2">
+            {build.parts.some((p) => p.owned) && <span className="text-[12px] text-muted-foreground">New parts</span>}
+            <span className="text-[15px] font-semibold tabular-nums">{kr(build.parts.reduce((a, p) => a + spendOf(p), 0))}</span>
+          </div>
         </div>
       )}
     </div>
