@@ -152,6 +152,29 @@ export interface BuildPart {
   detectedName?: string;
   /** How the part looks in the 3D build guide (set by the assistant from the real product). */
   look?: PartLook;
+  /** Interior design of a case (set by the assistant from the real product). */
+  layout?: CaseLayout;
+}
+
+/** How a case is built inside. Parametric so unusual designs (cubes, dual-chamber, NAS, desktop) can be described. */
+export interface CaseLayout {
+  /** Motherboard standing on a side wall (towers) or lying flat (desktop, cube, rack, some NAS cases). */
+  board: "vertical" | "horizontal";
+  /** Where the power supply sits. side_chamber = its own compartment next to the motherboard area; rear_chamber = behind the motherboard tray. */
+  psu: "bottom" | "top" | "front" | "side_chamber" | "rear_chamber";
+  /** Cover over a bottom power supply. */
+  shroud?: boolean;
+  drives?: {
+    bays35?: number;
+    bays25?: number;
+    place: "front" | "bottom" | "top" | "side_chamber" | "rear_chamber";
+    hotswap?: boolean;
+  };
+  gpu?: "slot" | "vertical" | "riser";
+  /** Which panel comes off to work inside. */
+  access?: "side" | "top";
+  /** What makes this case different, in a few words. */
+  note?: string;
 }
 
 export interface PartLook {

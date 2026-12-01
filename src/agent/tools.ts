@@ -147,6 +147,23 @@ export const TOOL_INPUTS = {
       .min(1)
       .max(20),
   }),
+  set_case_layout: z.object({
+    motherboard: z.enum(["vertical", "horizontal"]).describe("Board standing on a side wall (most towers) or lying flat (desktop, cube, rack, many NAS cases)"),
+    psu: z
+      .enum(["bottom", "top", "front", "side_chamber", "rear_chamber"])
+      .describe("side_chamber = its own compartment next to the motherboard area (makes the case wider or deeper); rear_chamber = behind the motherboard tray (dual-chamber cases)"),
+    psu_shroud: z.boolean().optional().describe("Cover over a bottom power supply"),
+    drive_bays_35: z.number().int().min(0).max(16).optional(),
+    drive_bays_25: z.number().int().min(0).max(12).optional(),
+    drives_place: z.enum(["front", "bottom", "top", "side_chamber", "rear_chamber"]).optional(),
+    hotswap: z.boolean().optional().describe("Drive bays with a backplane, drives slide in from outside"),
+    gpu_mount: z.enum(["slot", "vertical", "riser"]).optional(),
+    opens_from: z.enum(["side", "top"]).optional().describe("Which panel comes off to work inside"),
+    width_mm: z.number().min(80).max(600).optional().describe("Outer width, side to side seen from the front"),
+    height_mm: z.number().min(80).max(800).optional(),
+    depth_mm: z.number().min(150).max(800).optional().describe("Outer depth, front to back"),
+    note: z.string().max(160).optional().describe("What makes this case different, in a few words"),
+  }),
   write_build_guide: z.object({
     title: z.string().min(3).max(80),
     summary: z.string().max(400).describe("Two sentences: what we're building and the order of work"),
@@ -185,6 +202,8 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     "Check the 3D model used in the build guide: case, board and part dimensions it uses, clearances, which values are assumed, and how many parts have a look set.",
   set_part_look:
     "Style parts in the 3D build guide so they look like the real products (colours, RGB, fan count, case panel). Use your knowledge of each product's actual appearance.",
+  set_case_layout:
+    "Describe how the case is built inside so the 3D model matches the real one: motherboard orientation, where the power supply sits (including separate chambers), drive bays and where they are, hot-swap backplane, GPU mount, which panel opens, and the real outer dimensions. Use it whenever the real case isn't a standard tower with the power supply at the bottom.",
   write_build_guide: `Save the step-by-step build guide and open it for the user. Scene actions:
 - overview, unbox (target = one part, or all), prep_case (case out, side panel off)
 - install_cpu, install_memory, install_m2, install_cooler (usually on the motherboard before it goes in the case)

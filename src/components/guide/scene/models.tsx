@@ -3,7 +3,8 @@ import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { createContext, useContext, useLayoutEffect, useMemo, useRef } from "react";
 import { CanvasTexture, Color, DoubleSide, InstancedMesh, Matrix4, MeshStandardMaterial, SRGBColorSpace, type Group } from "three";
-import type { BoardLayout, ResolvedLook, RigItem } from "@/domain/rig";
+import type { BoardLayout, ResolvedLook, Rig, RigItem } from "@/domain/rig";
+import { mountMatrix } from "./poses";
 
 /** Shared animated values: power 0..1 drives fan spin and lighting. */
 export const PowerCtx = createContext<{ current: number }>({ current: 0 });
@@ -119,9 +120,10 @@ const meshTexture = (() => {
     }));
 })();
 
-export function CaseModel({ it, board, boardAt, shroud }: { it: RigItem; board: BoardLayout; boardAt: V3; shroud: number }) {
-  const [d, h, w] = it.size;
+export function CaseModel({ it, rig }: { it: RigItem; rig: Rig }) {
+  const { d, h, w, mainD, trayZ, shroud, floor, cages, layout } = rig.case;
   const { color, accent, finish, panel } = it.look;
+  const board = rig.board;
   const power = useContext(PowerCtx);
   const front = useMemo(() => {
     const m = new MeshStandardMaterial({ color: accent, roughness: 0.9, metalness: 0.1, alphaMap: meshTexture(), transparent: true, alphaTest: 0.3, side: DoubleSide });
@@ -129,23 +131,33 @@ export function CaseModel({ it, board, boardAt, shroud }: { it: RigItem; board: 
     m.alphaMap!.repeat.set(w / 30, h / 30);
     return m;
   }, [accent, w, h]);
+  const tray = useMemo(() => new MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.2, transparent: true, opacity: 0.4, depthWrite: false }), [color]);
   const led = useMemo(() => new MeshStandardMaterial({ color: "#222", emissive: new Color("#e8f1ff"), emissiveIntensity: 0 }), []);
   useFrame(() => {
     led.emissiveIntensity = power.current * 3;
   });
+  // I/O opening and slot covers follow the motherboard, however it is mounted.
+  const boardMatrix = useMemo(() => mountMatrix(rig.boardMount), [rig.boardMount]);
+  const covers = board.ff === "ITX" ? 2 : board.ff === "mATX" ? 4 : 7;
   const t = 3;
-  const slotTop = boardAt[1] - board.pcie[0] + 4;
+  const topLid = layout.access === "top";
+  const vertical = layout.board === "vertical";
+  const frontCage = cages.find((c) => c.pos[0] < mainD && c.pos[1] < (shroud || 1) + 10);
+  const shroudEnd = frontCage ? frontCage.pos[0] - 4 : mainD - 6;
+  const innerW = w - trayZ;
   return (
     <group>
       <B size={[d, t, w]} pos={[d / 2, t / 2, w / 2]} color={color} finish={finish} />
-      <B size={[d, t, w]} pos={[d / 2, h - t / 2, w / 2]} color={color} finish={finish} />
+      {!topLid && <B size={[d, t, w]} pos={[d / 2, h - t / 2, w / 2]} color={color} finish={finish} />}
+      {topLid && <B size={[d, h, t]} pos={[d / 2, h / 2, w - t / 2]} color={color} finish={finish} />}
       <B size={[d, h, t]} pos={[d / 2, h / 2, t / 2]} color={color} finish={finish} />
-      {/* rear wall with I/O opening and expansion slot covers */}
       <B size={[t, h, w]} pos={[t / 2, h / 2, w / 2]} color={color} finish={finish} />
-      <B size={[1, 160, 46]} pos={[t, boardAt[1] - 82, boardAt[2] + 23]} color="#0c0d10" />
-      {Array.from({ length: Math.min(7, Math.floor((slotTop - shroud) / 20.32)) }, (_, i) => (
-        <B key={i} size={[1.2, 16, 118]} pos={[t + 0.8, slotTop - 10 - i * 20.32, boardAt[2] + 70]} color={accent} finish="metal" />
-      ))}
+      <group matrix={boardMatrix} matrixAutoUpdate={false}>
+        <B size={[1, 160, 46]} pos={[-18.5, -84, 23]} color="#0c0d10" shadow={false} />
+        {Array.from({ length: covers }, (_, i) => (
+          <B key={i} size={[1.2, 16, 118]} pos={[-17.4, -(board.pcie[0] + 6 + i * 20.32), 70]} color={accent} finish="metal" shadow={false} />
+        ))}
+      </group>
       {/* front */}
       {panel === "glass" ? (
         <mesh position={[d - 2, h / 2, w / 2]} castShadow>
@@ -159,17 +171,37 @@ export function CaseModel({ it, board, boardAt, shroud }: { it: RigItem; board: 
       )}
       <B size={[6, h, 8]} pos={[d - 3, h / 2, 4]} color={color} finish={finish} />
       <B size={[6, h, 8]} pos={[d - 3, h / 2, w - 4]} color={color} finish={finish} />
-      {/* PSU shroud: solid over the drive area, open over the power supply */}
+      {/* motherboard tray in front of a rear chamber (see-through so the chamber stays visible) */}
+      {trayZ > 0 && (
+        <mesh position={[mainD / 2, h / 2, trayZ]} material={tray}>
+          <boxGeometry args={[mainD - 2 * t, h - 2 * t, 2]} />
+        </mesh>
+      )}
+      {/* divider to a side chamber */}
+      {mainD < d - 10 && (
+        <group>
+          <B size={[2, h - 2 * t, innerW - t]} pos={[mainD, h / 2, trayZ + (innerW - t) / 2]} color={color} finish={finish} />
+          <B size={[2.4, 70, 40]} pos={[mainD, h * 0.55, trayZ + 30]} color="#08090b" shadow={false} />
+        </group>
+      )}
+      {/* PSU shroud (towers) or the shelf a lying motherboard sits on */}
       {shroud > 0 && (
         <>
-          <B size={[d - 12, t, w - t]} pos={[(d - 12) / 2 + 6, shroud, w / 2 + t / 2]} color={color} finish={finish} />
-          <B size={[d * 0.5, shroud, t]} pos={[d * 0.75 - 6, shroud / 2, w - 6]} color={color} finish={finish} />
+          <B size={[shroudEnd - 6, t, innerW - t]} pos={[(shroudEnd + 6) / 2, shroud, trayZ + (innerW - t) / 2 + t / 2]} color={color} finish={finish} />
+          <B size={[Math.max(10, shroudEnd * 0.5), shroud, t]} pos={[shroudEnd * 0.75, shroud / 2, w - 6]} color={color} finish={finish} />
         </>
       )}
-      {/* cable grommets */}
-      <B size={[14, 120, 1]} pos={[boardAt[0] + board.w + 14, boardAt[1] - board.h / 2, t + 0.6]} color="#08090b" />
-      <B size={[120, 12, 1]} pos={[boardAt[0] + 60, boardAt[1] + 14, t + 0.6]} color="#08090b" />
-      {/* feet, power button, LED */}
+      {floor > 0 && <B size={[mainD - 12, t, innerW - 8]} pos={[mainD / 2, floor, trayZ + innerW / 2]} color={color} finish={finish} />}
+      {cages.map((c, i) => (
+        <DriveCage key={i} cage={c} color={accent} />
+      ))}
+      {/* cable grommets on an upright motherboard tray */}
+      {vertical && (
+        <>
+          <B size={[14, 120, 1]} pos={[rig.boardMount.pos[0] + board.w + 14, rig.boardMount.pos[1] - board.h / 2, trayZ + t + 0.6]} color="#08090b" shadow={false} />
+          <B size={[120, 12, 1]} pos={[rig.boardMount.pos[0] + 60, rig.boardMount.pos[1] + 14, trayZ + t + 0.6]} color="#08090b" shadow={false} />
+        </>
+      )}
       {[
         [30, 30],
         [d - 30, 30],
@@ -182,6 +214,47 @@ export function CaseModel({ it, board, boardAt, shroud }: { it: RigItem; board: 
       <mesh position={[d - 22, h + 0.8, w / 2]} material={led}>
         <boxGeometry args={[8, 1.2, 2]} />
       </mesh>
+    </group>
+  );
+}
+
+function DriveCage({ cage, color }: { cage: Rig["case"]["cages"][number]; color: string }) {
+  const [x, y, z] = cage.pos;
+  const [sx, sy, sz] = cage.size;
+  const back = cage.backX;
+  return (
+    <group>
+      {cage.standing ? (
+        // Drives standing side by side: guide rails above and below each slot.
+        Array.from({ length: cage.bays + 1 }, (_, i) => (
+          <group key={i}>
+            <B size={[sx, 3, 2]} pos={[x + sx / 2, y + 1.5, z + i * cage.pitch]} color={color} finish="metal" shadow={false} />
+            <B size={[sx, 3, 2]} pos={[x + sx / 2, y + sy - 1.5, z + i * cage.pitch]} color={color} finish="metal" shadow={false} />
+          </group>
+        ))
+      ) : (
+        <>
+          <B size={[sx, sy, 2]} pos={[x + sx / 2, y + sy / 2, z]} color={color} finish="metal" />
+          {Array.from({ length: cage.bays + 1 }, (_, i) => (
+            <group key={i}>
+              <B size={[sx, 2, 6]} pos={[x + sx / 2, y + i * cage.pitch + 1, z + 3]} color={color} finish="metal" shadow={false} />
+              <B size={[sx, 2, 6]} pos={[x + sx / 2, y + i * cage.pitch + 1, z + sz - 3]} color={color} finish="metal" shadow={false} />
+            </group>
+          ))}
+        </>
+      )}
+      {back !== undefined && (
+        <group>
+          <B size={[2, sy, sz]} pos={[back, y + sy / 2, z + sz / 2]} color="#1f4d33" />
+          {Array.from({ length: cage.bays }, (_, i) =>
+            cage.standing ? (
+              <B key={i} size={[4, 26, 10]} pos={[back + (back > x ? -2 : 2), y + 55, z + i * cage.pitch + cage.pitch / 2]} color="#101114" shadow={false} />
+            ) : (
+              <B key={i} size={[4, 10, 26]} pos={[back + (back > x ? -2 : 2), y + i * cage.pitch + cage.pitch / 2, z + sz / 2]} color="#101114" shadow={false} />
+            ),
+          )}
+        </group>
+      )}
     </group>
   );
 }

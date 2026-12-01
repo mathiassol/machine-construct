@@ -2,7 +2,7 @@
 // box, on the motherboard (on the mat or in the case), in the case, or set aside. Plus camera framing.
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import type { Focus, SceneState, Stage } from "@/domain/guide";
-import type { ModelKind, Rig, RigItem, Vec3 } from "@/domain/rig";
+import type { ModelKind, Mount, Rig, RigItem, Vec3 } from "@/domain/rig";
 
 export interface Pose {
   /** Board-mounted parts are placed relative to the motherboard so they travel with it. */
@@ -30,6 +30,15 @@ const SPARES = new Vector3(-820, 0, 260);
 
 const rot = (x = 0, y = 0, z = 0) => new Quaternion().setFromEuler(new Euler(x, y, z));
 const mat = (p: Vector3 | Vec3, q = new Quaternion()) => new Matrix4().compose(Array.isArray(p) ? new Vector3(...p) : p, q, new Vector3(1, 1, 1));
+
+/** Matrix for a mount: position plus Euler rotation or explicit axis directions. */
+export function mountMatrix(m: Mount): Matrix4 {
+  if (m.basis) {
+    const [x, y, z] = m.basis.map((a) => new Vector3(...a));
+    return new Matrix4().makeBasis(x, y, z).setPosition(...m.pos);
+  }
+  return mat(m.pos, m.rot ? rot(...m.rot) : rot());
+}
 
 export function caseMatrix(rig: Rig): Matrix4 {
   const c = rig.case;
@@ -165,7 +174,7 @@ export function layoutScene(rig: Rig, state: SceneState, mode: "new" | "upgrade"
   const caseM = caseMatrix(rig);
   const boardItem = rig.items.find((i) => i.key === "board")!;
   const boardStage = state.stages[boardItem.partUid];
-  const boardM = boardStage === "mounted" ? caseM.clone().multiply(mat(rig.boardAt)) : boardOnMat(rig);
+  const boardM = boardStage === "mounted" ? caseM.clone().multiply(mountMatrix(rig.boardMount)) : boardOnMat(rig);
   const boxes = boxSpots(rig, state.stages, mode);
   const boxOf = (uid: string) => boxes.find((b) => b.partUid === uid);
   const poses: Record<string, Pose> = {};
@@ -184,10 +193,10 @@ export function layoutScene(rig: Rig, state: SceneState, mode: "new" | "upgrade"
       visible = stage !== "box";
     } else if (it.kind === "panel") {
       const onCase = stage === "box" || state.panelOn;
-      m = onCase ? caseM.clone().multiply(mat(it.mount.pos)) : mat(new Vector3(CASE_CENTER.x - rig.case.d / 2, 3, CASE_CENTER.z + rig.case.w / 2 + 70), rot(-Math.PI / 2));
+      m = onCase ? caseM.clone().multiply(mountMatrix(it.mount)) : mat(new Vector3(CASE_CENTER.x - rig.case.d / 2, 3, CASE_CENTER.z + rig.case.w / 2 + 70), rot(-Math.PI / 2));
       visible = stage !== "box";
     } else if (it.kind === "board" && it.ghost) {
-      m = stage === "removed" ? mat(SPARES.clone().add(new Vector3(0, 6, 0)), rot(-Math.PI / 2)) : caseM.clone().multiply(mat(rig.boardAt));
+      m = stage === "removed" ? mat(SPARES.clone().add(new Vector3(0, 6, 0)), rot(-Math.PI / 2)) : caseM.clone().multiply(mountMatrix(rig.boardMount));
     } else if (it.kind === "board") {
       m = boardM.clone();
       if (stage === "box") {
@@ -197,11 +206,13 @@ export function layoutScene(rig: Rig, state: SceneState, mode: "new" | "upgrade"
         s = 0.4;
       }
     } else if (stage === "mounted" && it.parent === "board") {
-      poses[it.key] = { frame: "board", p: new Vector3(...it.mount.pos), q: it.mount.rot ? rot(...it.mount.rot) : rot(), s: 1, visible: true };
+      const p = new Vector3();
+      const q = new Quaternion();
+      mountMatrix(it.mount).decompose(p, q, new Vector3());
+      poses[it.key] = { frame: "board", p, q, s: 1, visible: true };
       continue;
     } else if (stage === "mounted") {
-      const q = it.mount.rot ? rot(...it.mount.rot) : rot();
-      m = caseM.clone().multiply(mat(it.mount.pos, q));
+      m = caseM.clone().multiply(mountMatrix(it.mount));
     } else if (stage === "removed") {
       const r = restPose(it.kind, it.size);
       const n = spareIndex.n++;
@@ -258,7 +269,11 @@ function subjectRadius(focus: Focus, rig: Rig, layout: Layout): number {
     case "case": return Math.max(c.h, c.d) * 0.6;
     case "item": {
       const it = rig.items.find((i) => i.key === focus.key);
-      return it ? Math.max(...it.size) * 0.75 + 70 : 300;
+      if (!it) return 300;
+      const own = Math.max(...it.size) * 0.75 + 70;
+      // Parts inside the case keep some of the case in frame so you can see where they go.
+      const inCase = layout.poses[it.key]?.frame === "board" ? layout.matrices.board.elements[12] < MAT_CENTER.x - 250 : it.parent === "case";
+      return inCase ? Math.max(own, Math.max(c.h, c.d) * 0.4) : own;
     }
     case "monitor": return 400;
     case "showcase": return (MONITOR.pos.x - CASE_CENTER.x) / 2 + 260;
@@ -280,11 +295,17 @@ function cameraPreset(focus: Focus, rig: Rig, layout: Layout): { pos: Vector3; t
       return { target: t, pos: t.clone().add(new Vector3(60, 430, 360)) };
     }
     case "case":
-      return { target: caseMid, pos: caseMid.clone().add(new Vector3(260, 170, 760 + c.h * 0.7)) };
+      return c.layout.access === "top"
+        ? { target: caseMid, pos: caseMid.clone().add(new Vector3(200, 900 + c.w * 0.6, 520)) }
+        : { target: caseMid, pos: caseMid.clone().add(new Vector3(260, 170, 760 + c.h * 0.7)) };
     case "item": {
       const t = focus.key ? worldCenter(rig, layout, focus.key) : caseMid;
       const inCase = t.x < CASE_CENTER.x + c.d / 2 + 20 && t.z < CASE_CENTER.z + c.w;
-      return { target: t, pos: t.clone().add(inCase ? new Vector3(150, 110, 620) : new Vector3(40, 380, 380)) };
+      const fromTop = c.layout.access === "top";
+      // Parts on a lower deck (under a lying motherboard) are reached from the front.
+      const lowerDeck = inCase && c.floor > 0 && t.y < c.floor - 4;
+      const offset = !inCase ? new Vector3(40, 380, 380) : lowerDeck ? new Vector3(720, 140, 260) : fromTop ? new Vector3(90, 560, 260) : new Vector3(150, 110, 620);
+      return { target: t, pos: t.clone().add(offset) };
     }
     case "monitor": {
       const t = new Vector3(MONITOR.pos.x, MONITOR.screenY, MONITOR.pos.z);

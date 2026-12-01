@@ -3,9 +3,9 @@ import { SLOT_BY_ID } from "@/domain/categories";
 import { checkBuild, checkCandidate } from "@/domain/compat";
 import { normalizeSpecs } from "@/domain/specs";
 import { uid, nowIso } from "@/domain/buildOps";
-import type { Activity, ActivityKind, Build, GuideStep, NormalizedSpecs, Offer, PartLook, ProductDetail, Slot, VisualType } from "@/domain/types";
+import type { Activity, ActivityKind, Build, CaseLayout, GuideStep, NormalizedSpecs, Offer, PartLook, ProductDetail, Slot, VisualType } from "@/domain/types";
 import { defaultSetup, partsFingerprint, uncoveredParts } from "@/domain/guide";
-import { rigReport } from "@/domain/rig";
+import { buildRig, describeLayout, rigReport } from "@/domain/rig";
 import { getProduct } from "@/lib/bridge";
 import { kr, shortDate } from "@/lib/format";
 import { bestOffer, offerFromShop, partFromDetail, withOffer } from "@/lib/parts";
@@ -310,6 +310,51 @@ const handlers: { [K in ToolName]: Handler } = {
     return `Styled ${done.length} part(s).${missed.length ? ` Not in the build: ${missed.join(", ")}.` : ""}`;
   },
 
+  async set_case_layout(
+    input: {
+      motherboard: CaseLayout["board"];
+      psu: CaseLayout["psu"];
+      psu_shroud?: boolean;
+      drive_bays_35?: number;
+      drive_bays_25?: number;
+      drives_place?: NonNullable<CaseLayout["drives"]>["place"];
+      hotswap?: boolean;
+      gpu_mount?: CaseLayout["gpu"];
+      opens_from?: CaseLayout["access"];
+      width_mm?: number;
+      height_mm?: number;
+      depth_mm?: number;
+      note?: string;
+    },
+    ctx,
+    act,
+  ) {
+    const b = getBuild(ctx.buildId);
+    const c = b.parts.find((p) => p.slot === "case");
+    if (!c) throw new ToolError("There's no case in the build.");
+    act("Shaping the case", c.name);
+    const layout: CaseLayout = {
+      board: input.motherboard,
+      psu: input.psu,
+      shroud: input.psu_shroud,
+      drives: input.drive_bays_35 || input.drive_bays_25 || input.drives_place ? { bays35: input.drive_bays_35, bays25: input.drive_bays_25, place: input.drives_place ?? (input.psu === "side_chamber" || input.psu === "rear_chamber" ? input.psu : "front"), hotswap: input.hotswap } : undefined,
+      gpu: input.gpu_mount,
+      access: input.opens_from,
+      note: input.note,
+    };
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      const part = d.parts.find((p) => p.uid === c.uid);
+      if (!part) return;
+      part.layout = layout;
+      if (input.width_mm) part.specs.caseWidthMm = input.width_mm;
+      if (input.height_mm) part.specs.caseHeightMm = input.height_mm;
+      if (input.depth_mm) part.specs.caseDepthMm = input.depth_mm;
+    });
+    const rig = buildRig(getBuild(ctx.buildId));
+    const tight = rig.clearances.filter((x) => x.mm < 0).map((x) => `${x.label}: ${-x.mm} mm too big`);
+    return `Case now: ${describeLayout(rig.case.layout)}, ${rig.case.w}×${rig.case.h}×${rig.case.d} mm (W×H×D).${tight.length ? ` Doesn't fit: ${tight.join("; ")}.` : ""}`;
+  },
+
   async write_build_guide(
     input: { title: string; summary: string; total_minutes: number; tools: string[]; steps: Omit<GuideStep, "id">[] },
     ctx,
@@ -334,7 +379,8 @@ const handlers: { [K in ToolName]: Handler } = {
     });
     if (isOnScreen(ctx.buildId)) useUI.getState().setTab("guide");
     const missing = uncoveredParts(b, steps, setup.mode);
-    return `Guide saved: ${steps.length} steps, about ${input.total_minutes} min. The user sees it now.${missing.length ? ` Note: no step installs ${missing.join(", ")}; call write_build_guide again with those steps if they belong in this build.` : ""}`;
+    const unchecked = b.parts.some((p) => p.slot === "case") && buildRig(b).case.layout.assumed;
+    return `Guide saved: ${steps.length} steps, about ${input.total_minutes} min. The user sees it now.${missing.length ? ` Note: no step installs ${missing.join(", ")}; call write_build_guide again with those steps if they belong in this build.` : ""}${unchecked ? " The 3D case still uses an assumed standard layout: call set_case_layout with how the real case is built (call it even if it is a standard tower, to confirm)." : ""}`;
   },
 
   async suggest_replies() {
@@ -361,6 +407,7 @@ const ACTIVITY_KIND: Record<ToolName, ActivityKind> = {
   inspect_3d_model: "specs",
   set_part_look: "visual",
   write_build_guide: "visual",
+  set_case_layout: "specs",
 };
 
 export async function executeTool(name: string, rawInput: unknown, ctx: ToolContext): Promise<ToolResult> {

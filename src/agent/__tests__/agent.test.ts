@@ -69,6 +69,22 @@ describe("executeTool", () => {
     expect(r.content).toMatch(/Not in the build: case/);
   });
 
+  it("set_case_layout reshapes the case and the guide flags an unchecked one", async () => {
+    const id = freshBuild();
+    await executeTool("add_part", { product_id: 103, slot: "case", reason: "x" }, ctx(id));
+    const guide = { title: "Guide", summary: "", total_minutes: 30, tools: [], steps: [{ title: "Unbox", action: "unbox", body: ["Open it"] }, { title: "Case", action: "prep_case", body: ["Open it"] }, { title: "Boot", action: "power_on", body: ["Press it"] }, { title: "Done", action: "finish", body: ["Check it"] }] };
+    const before = await executeTool("write_build_guide", guide, ctx(id));
+    expect(before.content).toMatch(/assumed standard layout/);
+    const r = await executeTool("set_case_layout", { motherboard: "vertical", psu: "side_chamber", drive_bays_35: 6, hotswap: true, width_mm: 300, height_mm: 330, depth_mm: 420, note: "squat NAS box" }, ctx(id));
+    expect(r.isError).toBeFalsy();
+    expect(r.content).toMatch(/own chamber beside the motherboard/);
+    const c = useBuilds.getState().builds[id].parts.find((p) => p.slot === "case")!;
+    expect(c.layout).toMatchObject({ board: "vertical", psu: "side_chamber", drives: { bays35: 6, place: "side_chamber", hotswap: true } });
+    expect(c.specs.caseHeightMm).toBe(330);
+    const after = await executeTool("write_build_guide", guide, ctx(id));
+    expect(after.content).not.toMatch(/assumed standard layout/);
+  });
+
   it("rejects a guide step with an unknown scene action", async () => {
     const id = freshBuild();
     const r = await executeTool("write_build_guide", { title: "x", summary: "", total_minutes: 30, tools: [], steps: [{ title: "a", action: "dance", body: ["b"] }] }, ctx(id));

@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { CanvasTexture, CatmullRomCurve3, Group, MathUtils, Matrix4, MeshBasicMaterial, Quaternion, SRGBColorSpace, Vector3 } from "three";
 import type { SceneState } from "@/domain/guide";
 import type { Rig, RigItem } from "@/domain/rig";
-import { boxSpots, cameraFor, layoutScene, localCenter, MAT_CENTER, MONITOR, type BoxSpot, type Layout } from "./poses";
+import { boxSpots, cameraFor, layoutScene, localCenter, MAT_CENTER, MONITOR, worldCenter, type BoxSpot, type Layout } from "./poses";
 import {
   B,
   BoardModel,
@@ -222,7 +222,7 @@ const PartBox = memo(function PartBox({ spot, open, gone }: { spot: BoxSpot; ope
 
 function Model({ it, rig }: { it: RigItem; rig: Rig }) {
   switch (it.kind) {
-    case "case": return <CaseModel it={it} board={rig.board} boardAt={rig.boardAt} shroud={rig.case.shroud} />;
+    case "case": return <CaseModel it={it} rig={rig} />;
     case "panel": return <PanelModel it={it} />;
     case "board": return <BoardModel it={it} layout={rig.board} />;
     case "cpu": return <CpuModel it={it} />;
@@ -403,38 +403,45 @@ function Tube({ points, r, color = "#101114" }: { points: Vector3[]; r: number; 
 function Cables({ rig, layout, state }: { rig: Rig; layout: Layout; state: SceneState }) {
   const boardItem = rig.items.find((i) => i.key === "board")!;
   const boardIn = state.stages[boardItem.partUid] === "mounted";
-  const cm = layout.matrices.case;
   const curves = useMemo(() => {
     if (!state.cables || !boardIn) return [];
-    const [bx, by, bz] = rig.boardAt;
+    const bm = layout.matrices.board;
     const b = rig.board;
-    const v = (x: number, y: number, z: number) => new Vector3(x, y, z).applyMatrix4(cm);
+    // Board-frame points (u right, v down, z out of the board; negative z = behind/under it).
+    const B = (u: number, v: number, z: number) => new Vector3(u, -v, z).applyMatrix4(bm);
+    const at = (key: string, local: Vector3) => {
+      const pose = layout.poses[key];
+      const v = local.clone().applyQuaternion(pose.q).add(pose.p);
+      return pose.frame === "board" ? v.applyMatrix4(bm) : v;
+    };
+    const mounted = (kind: string) => rig.items.find((i) => i.kind === kind && !i.ghost && state.stages[i.partUid] === "mounted");
+    const psu = mounted("psu");
+    const psuAt = psu ? worldCenter(rig, layout, psu.key) : B(b.w / 2, b.h + 40, -20);
     const out: { points: Vector3[]; r: number; color?: string }[] = [
-      { points: [v(bx + b.atx24.u + 6, by - b.atx24.v, bz + 10), v(bx + b.w + 6, by - b.atx24.v, bz + 14), v(bx + b.w + 14, by - b.atx24.v - 12, 2), v(bx + b.w + 14, by - b.atx24.v - 30, -6)], r: 9 },
-      { points: [v(bx + 60, by - 2, bz + 10), v(bx + 62, by + 8, bz + 12), v(bx + 66, by + 14, 2), v(bx + 70, by + 14, -6)], r: 4.5 },
+      { points: [B(b.atx24.u + 6, b.atx24.v, 10), B(b.w + 6, b.atx24.v, 14), B(b.w + 14, b.atx24.v + 12, -8), B(b.w + 14, b.atx24.v + 30, -18)], r: 9 },
+      { points: [B(60, 2, 10), B(62, -8, 12), B(66, -14, -8), B(70, -14, -16)], r: 4.5 },
     ];
-    const gpu = rig.items.find((i) => i.kind === "gpu" && !i.ghost && state.stages[i.partUid] === "mounted");
+    const gpu = mounted("gpu");
     if (gpu) {
-      const gx = bx + gpu.mount.pos[0] + gpu.size[0] * 0.66;
-      const gy = by + gpu.mount.pos[1] - gpu.size[1] * 0.4;
-      const gz = bz + gpu.mount.pos[2] + gpu.size[2] + 6;
-      const floor = (rig.case.shroud || 20) + 2;
-      out.push({ points: [v(gx, gy, gz), v(gx + 10, gy - 30, gz + 18), v(gx + 20, floor + 40, rig.case.w - 30), v(gx + 24, floor, rig.case.w - 40)], r: 4.5 });
+      const [L, t, H] = gpu.size;
+      const start = at(gpu.key, new Vector3(L * 0.66, -t * 0.4, H + 6));
+      const lift = at(gpu.key, new Vector3(L * 0.7, -t * 0.4, H + 40));
+      out.push({ points: [start, lift, lift.clone().lerp(psuAt, 0.6), psuAt], r: 4.5 });
     }
-    const pump = rig.items.find((i) => i.kind === "pump" && state.stages[i.partUid] === "mounted");
-    const rad = rig.items.find((i) => i.kind === "radiator" && state.stages[i.partUid] === "mounted");
+    const pump = mounted("pump");
+    const rad = mounted("radiator");
     if (pump && rad) {
-      const px = bx + pump.mount.pos[0];
-      const py = by + pump.mount.pos[1];
-      const pz = bz + pump.mount.pos[2] + 40;
-      const [rx, ry, rz] = rad.mount.pos;
-      const end = rx - rad.size[0] / 2 + 12;
+      const len = rad.size[0];
       for (const dz of [-14, 14]) {
-        out.push({ points: [v(px + 26, py + 6, pz - 6 + dz * 0.3), v(px + 60, py + 50, pz + 10 + dz), v(end, ry - 60, rz + dz), v(end, ry - 12, rz + dz)], r: 6, color: "#15161a" });
+        const s0 = at(pump.key, new Vector3(26, 6 + dz * 0.3, 40));
+        const s1 = at(pump.key, new Vector3(50, 30 + dz, 80));
+        const e1 = at(rad.key, new Vector3(-len / 2 + 12, -60, dz));
+        const e0 = at(rad.key, new Vector3(-len / 2 + 12, -8, dz));
+        out.push({ points: [s0, s1, e1, e0], r: 6, color: "#15161a" });
       }
     }
     return out;
-  }, [state.cables, state.stages, boardIn, rig, cm]);
+  }, [state.cables, state.stages, boardIn, rig, layout]);
   return (
     <>
       {curves.map((c, i) => (

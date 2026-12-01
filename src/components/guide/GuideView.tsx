@@ -366,6 +366,18 @@ function Generating({ build }: { build: Build }) {
 
 /* ---------------------------------------------------------------- steps */
 
+/** Consecutive steps of the same phase, in the guide's own order. */
+function runs(guide: BuildGuide) {
+  const out: { ph: (typeof PHASES)[number]; idx: (readonly [BuildGuide["steps"][number], number])[] }[] = [];
+  guide.steps.forEach((s, i) => {
+    const ph = phaseOf(s.action);
+    const last = out[out.length - 1];
+    if (last && last.ph.id === ph.id) last.idx.push([s, i] as const);
+    else out.push({ ph, idx: [[s, i] as const] });
+  });
+  return out;
+}
+
 function Timeline({ guide, step, onStep }: { guide: BuildGuide; step: number; onStep(i: number): void }) {
   const [hover, setHover] = useState<number | null>(null);
   const shown = hover ?? step;
@@ -379,11 +391,9 @@ function Timeline({ guide, step, onStep }: { guide: BuildGuide; step: number; on
           <span className="shrink-0 text-muted-foreground">← → to move</span>
         </div>
         <div className="flex gap-3">
-          {PHASES.map((ph) => {
-            const idx = guide.steps.map((s, i) => [s, i] as const).filter(([s]) => phaseOf(s.action).id === ph.id);
-            if (!idx.length) return null;
+          {runs(guide).map(({ ph, idx }, r) => {
             return (
-              <div key={ph.id} className="min-w-0" style={{ flex: idx.length }}>
+              <div key={`${ph.id}-${r}`} className="min-w-0" style={{ flex: idx.length }}>
                 <div className="flex gap-1">
                   {idx.map(([s, i]) => (
                     <button
@@ -399,7 +409,7 @@ function Timeline({ guide, step, onStep }: { guide: BuildGuide; step: number; on
                     />
                   ))}
                 </div>
-                <div className={cn("mt-1.5 truncate text-[11px]", phaseOf(guide.steps[step].action).id === ph.id ? "text-foreground" : "text-muted-foreground")}>{ph.label}</div>
+                <div className={cn("mt-1.5 truncate text-[11px]", idx.some(([, i]) => i === step) ? "text-foreground" : "text-muted-foreground")}>{ph.label}</div>
               </div>
             );
           })}
