@@ -1,0 +1,20 @@
+{
+  "platform": "windows",
+  "os": "Microsoft Windows 11 Pro",
+  "cpu": { "name": "AMD Ryzen 9 9950X 16-Core Processor            ", "cores": 16, "threads": 32, "maxMhz": 4300, "socket": "AM5" },
+  "board": { "vendor": "Gigabyte Technology Co., Ltd.", "product": "X870 AORUS ELITE WIFI7" },
+  "system": { "vendor": "Gigabyte Technology Co., Ltd.", "model": "X870 AORUS ELITE WIFI7", "chassis": "desktop", "totalMemBytes": 33440141312 },
+  "memory": {
+    "slots": 4,
+    "modules": [
+      { "vendor": "CORSAIR", "part": "CMK32GX5M2D6000Z38", "bytes": 17179869184, "speed": 6000, "type": "DDR5", "formFactor": "DIMM" },
+      { "vendor": "CORSAIR", "part": "CMK32GX5M2D6000Z38", "bytes": 17179869184, "speed": 6000, "type": "DDR5", "formFactor": "DIMM" }
+    ]
+  },
+  "gpus": [
+    { "name": "NVIDIA GeForce RTX 3070 Ti", "pnp": "PCI\\VEN_10DE&DEV_2482&SUBSYS_88121043&REV_A1\\4&D0BDF66&0&0009" },
+    { "name": "AMD Radeon(TM) Graphics", "pnp": "PCI\\VEN_1002&DEV_13C0&SUBSYS_D0001458&REV_C1\\4&16012499&0&0041" },
+    { "name": "Parsec Virtual Display Adapter", "pnp": "ROOT\\DISPLAY\\0000" }
+  ],
+  "disks": [{ "model": "KINGSTON SA2000M81000G", "bytes": 1000204886016, "media": "SSD", "bus": "NVMe" }]
+}

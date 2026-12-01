@@ -1,4 +1,5 @@
 mod assistant_cli;
+mod hardware;
 mod pricing;
 mod storage;
 #[cfg(test)]
@@ -27,6 +28,7 @@ pub fn run() {
             runtime::assistant_cli_start,
             runtime::assistant_cli_cancel,
             runtime::assistant_cli_tool_result,
+            hardware::hardware_detect,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

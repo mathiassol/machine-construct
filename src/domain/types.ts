@@ -141,6 +141,10 @@ export interface BuildPart {
   addedBy: "user" | "assistant";
   reason?: string;
   addedAt: string;
+  /** Already in the user's computer (imported); costs nothing to the build. */
+  owned?: boolean;
+  /** Detected name when no catalog product matched (productId is then 0). */
+  detectedName?: string;
 }
 
 export interface TargetSpec {

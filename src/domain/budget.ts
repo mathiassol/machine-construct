@@ -10,6 +10,8 @@ export const DEFAULT_ALLOCATION: Record<BuildKind, Partial<Record<Slot, number>>
 };
 
 export const partTotal = (p: BuildPart) => (p.price ?? 0) * Math.max(1, p.quantity);
+/** What the user still has to buy: parts already in their computer cost nothing. */
+export const spendOf = (p: BuildPart) => (p.owned ? 0 : partTotal(p));
 
 export interface BudgetSummary {
   total: number;
@@ -17,20 +19,35 @@ export interface BudgetSummary {
   max?: number;
   remaining: number;
   overBy: number;
+  /** No fixed budget (target 0). */
+  noBudget: boolean;
+  /** Market value of parts already owned. */
+  ownedValue: number;
   perSlot: { slot: Slot; planned: number; actual: number }[];
 }
 
 export function budgetSummary(build: { kind: BuildKind; parts: BuildPart[]; budget: Budget }): BudgetSummary {
   const { target, max } = build.budget;
-  const total = build.parts.reduce((a, p) => a + partTotal(p), 0);
+  const total = build.parts.reduce((a, p) => a + spendOf(p), 0);
+  const ownedValue = build.parts.filter((p) => p.owned).reduce((a, p) => a + partTotal(p), 0);
+  const noBudget = !(target > 0);
   const alloc = build.budget.allocation ?? DEFAULT_ALLOCATION[build.kind];
   const sum = Object.values(alloc).reduce((a, b) => a + (b ?? 0), 0) || 1;
   const slots = new Set<Slot>([...(Object.keys(alloc) as Slot[]), ...build.parts.map((p) => p.slot)]);
   const perSlot = [...slots].map((slot) => ({
     slot,
-    planned: Math.round(((alloc[slot] ?? 0) / sum) * target),
-    actual: build.parts.filter((p) => p.slot === slot).reduce((a, p) => a + partTotal(p), 0),
+    planned: noBudget ? 0 : Math.round(((alloc[slot] ?? 0) / sum) * target),
+    actual: build.parts.filter((p) => p.slot === slot).reduce((a, p) => a + spendOf(p), 0),
   }));
   perSlot.sort((a, b) => b.planned - a.planned || b.actual - a.actual);
-  return { total, target, max, remaining: target - total, overBy: Math.max(0, total - (max ?? target)), perSlot };
+  return {
+    total,
+    target,
+    max,
+    noBudget,
+    ownedValue,
+    remaining: noBudget ? 0 : target - total,
+    overBy: noBudget && !max ? 0 : Math.max(0, total - (max ?? target)),
+    perSlot,
+  };
 }

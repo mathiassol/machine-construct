@@ -119,6 +119,24 @@ describe("sale calendar", () => {
   });
 });
 
+describe("budgetSummary for upgrades and open budgets", () => {
+  it("counts only new parts as spend; owned parts are tracked separately", () => {
+    const parts = [{ ...part("cpu", "cpu"), owned: true }, part("gpu", "gpu")];
+    const b = budgetSummary({ kind: "gaming", parts, budget: { target: 5000, flexibility: "flexible" } });
+    expect(b.total).toBe(1000);
+    expect(b.ownedValue).toBe(1000);
+    expect(b.perSlot.find((s) => s.slot === "cpu")?.actual).toBe(0);
+  });
+
+  it("treats a zero target as no fixed budget: nothing planned, nothing over", () => {
+    const b = budgetSummary({ kind: "gaming", parts: [part("gpu", "gpu")], budget: { target: 0, flexibility: "open" } });
+    expect(b.noBudget).toBe(true);
+    expect(b.remaining).toBe(0);
+    expect(b.overBy).toBe(0);
+    expect(b.perSlot.every((s) => s.planned === 0)).toBe(true);
+  });
+});
+
 describe("budgetSummary", () => {
   it("default allocations sum to 1 for every kind", () => {
     for (const alloc of Object.values(DEFAULT_ALLOCATION)) {
