@@ -69,11 +69,12 @@ export function PriceForecast({ productId, annotations }: { productId: number; a
             <CartesianGrid vertical={false} stroke="var(--border)" />
             <XAxis dataKey="date" {...axisProps} minTickGap={48} tickFormatter={(d: string) => new Date(d).toLocaleDateString("en-GB", { month: "short", year: "2-digit" })} />
             <YAxis {...axisProps} width={44} domain={["auto", "auto"]} tickFormatter={(n: number) => compactKr(n)} />
+            {/* Markers carry only a number; names live in the list under the chart so they never collide. */}
             {upcoming.map((e, i) => (
-              <ReferenceArea key={e.name} x1={e.nextStart! < firstDate ? firstDate : e.nextStart} x2={e.nextEnd! > lastDate ? lastDate : e.nextEnd} fill="var(--warn)" fillOpacity={0.08} stroke="none" label={{ value: e.name, position: i % 2 ? "insideBottom" : "insideTop", fill: "var(--muted-foreground)", fontSize: 11 }} />
+              <ReferenceArea key={e.name} x1={e.nextStart! < firstDate ? firstDate : e.nextStart} x2={e.nextEnd! > lastDate ? lastDate : e.nextEnd} fill="var(--warn)" fillOpacity={0.1} stroke="none" label={{ value: String(i + 1), position: "insideTop", fill: "var(--muted-foreground)", fontSize: 11 }} />
             ))}
-            {ann.map((x) => (
-              <ReferenceLine key={x.date + x.label} x={x.date} stroke="var(--trace)" strokeDasharray="3 3" label={{ value: x.label, position: "insideTopLeft", fill: "var(--trace)", fontSize: 11 }} />
+            {ann.map((x, i) => (
+              <ReferenceLine key={x.date + x.label} x={x.date} stroke="var(--trace)" strokeDasharray="3 3" label={{ value: String(upcoming.length + i + 1), position: "insideTopRight", fill: "var(--trace)", fontSize: 11 }} />
             ))}
             {today && <ReferenceLine x={today} stroke="var(--muted-foreground)" strokeOpacity={0.4} />}
             <Area dataKey="band" stroke="none" fill="var(--chart-1)" fillOpacity={0.12} isAnimationActive={false} />
@@ -115,6 +116,30 @@ export function PriceForecast({ productId, annotations }: { productId: number; a
         />
         <span className="text-[12px] text-muted-foreground">Confidence {Math.round(a.confidence * 100)}%. Shaded band is the likely range.</span>
       </div>
+      {(upcoming.length > 0 || ann.length > 0) && (
+        <ol className="grid grid-cols-2 gap-x-6 gap-y-1 text-[12.5px]">
+          {upcoming.map((e, i) => (
+            <li key={e.name} className="flex items-baseline gap-2">
+              <span className="w-4 shrink-0 text-right tabular-nums text-muted-foreground">{i + 1}</span>
+              <span className="size-2 shrink-0 translate-y-[-1px] rounded-sm bg-warn/40" />
+              <span>
+                {e.name}, {shortDate(e.nextStart!)}
+                <span className="text-muted-foreground"> · {e.samples ? `~${Math.round(e.expectedDropPct)}% expected` : `typically ~${Math.round(e.expectedDropPct)}%`}</span>
+              </span>
+            </li>
+          ))}
+          {ann.map((x, i) => (
+            <li key={x.date + x.label} className="flex items-baseline gap-2">
+              <span className="w-4 shrink-0 text-right tabular-nums text-trace">{upcoming.length + i + 1}</span>
+              <span className="h-0.5 w-2 shrink-0 translate-y-[-3px] bg-trace" />
+              <span>
+                {x.label}, {shortDate(x.date)}
+                {x.expectedChangePct !== undefined && <span className="text-muted-foreground"> · {x.expectedChangePct > 0 ? "+" : ""}{x.expectedChangePct}%</span>}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
       <p className="text-[13px] text-muted-foreground" data-selectable>
         {a.summary}
       </p>

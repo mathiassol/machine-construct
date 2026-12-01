@@ -108,6 +108,8 @@ describe("buildSnapshot", () => {
     expect(s).toContain("20 000 kr");
     expect(s).toMatch(/today: 2026-12-01/);
     expect(s).toMatch(/Still needed/);
+    // Per-turn reply-style reminder sits right next to every request.
+    expect(s).toMatch(/reply_style:.*3 short sentences.*never list/i);
   });
 });
 

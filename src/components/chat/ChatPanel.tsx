@@ -1,12 +1,14 @@
-import { ArrowUp, Check, RotateCcw, FileText, Globe, KeyRound, LineChart, Loader2, MinusCircle, PanelRightClose, PlusCircle, Presentation, Search, ShieldCheck, Sparkles, Square, StickyNote, Target, Wallet, Wrench, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, RotateCcw, FileText, Globe, KeyRound, LineChart, Loader2, MinusCircle, PanelRightClose, PlusCircle, Presentation, Search, ShieldCheck, Sparkles, Square, StickyNote, Target, Wallet, Wrench, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Button } from "@/components/ui/button";
 import { draftPrompt, sendMessage } from "@/agent/run";
 import type { Activity, ActivityKind, Build, ChatMessage } from "@/domain/types";
+import { splitSources, type Source } from "@/lib/sources";
 import { cn } from "@/lib/utils";
+import { openInShop } from "@/lib/visualActions";
 import { useBuilds } from "@/state/builds";
 import { useChat } from "@/state/chat";
 import { useSettings } from "@/state/settings";
@@ -49,23 +51,68 @@ function ActivityList({ items }: { items: Activity[] }) {
   );
 }
 
+const openLink = (href?: string) => {
+  if (href && /^https?:\/\//.test(href)) void openInShop(href);
+};
+
 function Markdown({ text }: { text: string }) {
   return (
     <div className="chat-md text-[13.5px] leading-relaxed" data-selectable>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>, img: () => null }}>
+      <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
+        components={{
+          a: ({ children, href }) => (
+            <a
+              href={href}
+              onClick={(e) => {
+                e.preventDefault();
+                openLink(href);
+              }}
+            >
+              {children}
+            </a>
+          ),
+          img: () => null,
+        }}
+      >
         {text}
       </ReactMarkdown>
     </div>
   );
 }
 
+function SourceList({ sources }: { sources: Source[] }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="mt-2">
+      <button onClick={() => setOpen(!open)} className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground">
+        <Globe className="size-3" /> {sources.length} {sources.length === 1 ? "source" : "sources"}
+        <ChevronDown className={cn("size-3 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && (
+        <ul className="mt-1 space-y-0.5 pl-1">
+          {sources.map((s) => (
+            <li key={s.url}>
+              <button onClick={() => openLink(s.url)} className="w-full truncate text-left text-[12px] text-muted-foreground hover:text-trace" title={s.url}>
+                {s.title} <span className="opacity-60">{new URL(s.url).hostname.replace(/^www\./, "")}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 function AssistantMessage({ m, live, streaming, isLast, onSuggest }: { m: ChatMessage; live?: string; streaming: boolean; isLast: boolean; onSuggest(s: string): void }) {
-  const text = live ?? m.text;
+  const raw = live ?? m.text;
+  const { body: text, sources } = streaming ? { body: raw, sources: [] } : splitSources(raw);
   const running = m.activity?.some((a) => a.status === "running");
   return (
     <div className="group">
       <ActivityList items={m.activity ?? []} />
       {text && <Markdown text={text} />}
+      {sources.length > 0 && <SourceList sources={sources} />}
       {streaming && !text && !running && (
         <div className="trace-shimmer inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[12px] text-trace">
           <Sparkles className="size-3" /> Thinking

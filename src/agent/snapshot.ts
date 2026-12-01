@@ -64,6 +64,9 @@ export function buildSnapshot(build: Build, now: Date = new Date()): string {
   lines.push(`power: ~${report.powerW} W estimated peak${report.psuW ? ` on a ${report.psuW} W PSU` : ""}`);
   lines.push(`compatibility: ${report.status}`);
   for (const i of report.issues) lines.push(`  [${i.severity}] ${i.title} — ${i.detail}`);
+  lines.push(
+    "reply_style: side chat — at most 3 short sentences (about 60 words), no headings; never list the parts you picked or changed (the workspace shows them with your reasons); use a visual for detail.",
+  );
   lines.push("</build_state>");
   return lines.join("\n");
 }
