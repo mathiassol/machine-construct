@@ -4,6 +4,11 @@ import { VISUAL_TYPES } from "./visualSchemas";
 
 const slot = z.enum(["cpu", "motherboard", "memory", "gpu", "storage", "cooler", "case", "psu", "fans", "network", "other"]);
 const productId = z.number().int().positive();
+const shop = z
+  .string()
+  .min(2)
+  .max(60)
+  .describe("Buy from this shop instead of the cheapest one (a shop name from the product's offers, e.g. 'Komplett')");
 
 const specKeys = z
   .object({
@@ -55,6 +60,7 @@ export const TOOL_INPUTS = {
     slot,
     quantity: z.number().int().min(1).max(32).optional(),
     reason: z.string().max(200).describe("One short sentence shown to the user, e.g. 'Best gaming CPU for the money'"),
+    shop: shop.optional(),
   }),
   add_parts: z.object({
     parts: z
@@ -64,10 +70,16 @@ export const TOOL_INPUTS = {
           slot,
           quantity: z.number().int().min(1).max(32).optional(),
           reason: z.string().max(200),
+          shop: shop.optional(),
         }),
       )
       .min(1)
       .max(12),
+  }),
+  set_part_shop: z.object({
+    product_id: productId.describe("A product already in the build"),
+    shop: shop.describe("Shop name from the product's offers, or 'cheapest' to go back to the lowest price"),
+    reason: z.string().max(200).optional().describe("Why this shop, shown to the user, e.g. 'In stock for pickup in Oslo'"),
   }),
   remove_part: z.object({
     slot,
@@ -123,6 +135,8 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     "Put a product into the build (replaces the existing part in single slots like cpu/motherboard/case/psu/cooler; adds alongside in memory/gpu/storage/fans/network). The slot glows for the user.",
   add_parts:
     "Put several products into the build in one call (same rules as add_part, applied in order). Prefer this when committing more than one pick — it is much faster than separate add_part calls.",
+  set_part_shop:
+    "Switch which shop a part in the build is bought from (price, stock and link follow that shop's offer). Use when another shop is the better buy despite a higher price: in stock vs not, one-shop order, the user's preferred or trusted shop, better return terms. 'cheapest' resets to the lowest offer.",
   remove_part: "Remove a part from the build.",
   set_part_specs:
     "Fill in or correct spec fields for a part already in the build when the shop data is missing them, so compatibility checks work. Use only values you're confident about.",

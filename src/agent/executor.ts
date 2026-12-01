@@ -3,10 +3,10 @@ import { SLOT_BY_ID } from "@/domain/categories";
 import { checkBuild, checkCandidate } from "@/domain/compat";
 import { normalizeSpecs } from "@/domain/specs";
 import { uid, nowIso } from "@/domain/buildOps";
-import type { Activity, ActivityKind, Build, NormalizedSpecs, Slot, VisualType } from "@/domain/types";
+import type { Activity, ActivityKind, Build, NormalizedSpecs, Offer, ProductDetail, Slot, VisualType } from "@/domain/types";
 import { getProduct } from "@/lib/bridge";
 import { kr, shortDate } from "@/lib/format";
-import { partFromDetail } from "@/lib/parts";
+import { bestOffer, offerFromShop, partFromDetail, withOffer } from "@/lib/parts";
 import { loadPriceData } from "@/lib/priceData";
 import { useBuilds } from "@/state/builds";
 import { isOnScreen, useUI } from "@/state/ui";
@@ -42,7 +42,16 @@ function compatLine(build: Build): string {
 
 type Handler = (input: never, ctx: ToolContext, act: (label: string, detail?: string) => void) => Promise<string>;
 
-type AddInput = { product_id: number; slot: Slot; quantity?: number; reason: string };
+type AddInput = { product_id: number; slot: Slot; quantity?: number; reason: string; shop?: string };
+
+function shopOffer(d: ProductDetail, shop: string): Offer {
+  const offer = offerFromShop(d.offers, shop);
+  if (!offer) {
+    const shops = [...new Set(d.offers.map((o) => o.shop))].slice(0, 12).join(", ");
+    throw new ToolError(`${d.summary.name} isn't sold by "${shop}". Shops with offers: ${shops || "none"}.`);
+  }
+  return offer;
+}
 
 function spendLine(sum: ReturnType<typeof budgetSummary>): string {
   return sum.noBudget ? `New parts so far ${kr(sum.total)} (no fixed budget).` : `Build total ${kr(sum.total)} of ${kr(sum.target)} target.`;
@@ -52,8 +61,9 @@ async function addOne(input: AddInput, ctx: ToolContext, act: (label: string, de
   const d = await getProduct(input.product_id).catch(() => {
     throw new ToolError(`No product with id ${input.product_id}; search again and use an id from the results.`);
   });
+  const offer = input.shop ? shopOffer(d, input.shop) : undefined;
   act(`Adding to ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, d.summary.name);
-  const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason });
+  const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason, offer });
   useBuilds.getState().addPart(ctx.buildId, part);
   const ui = useUI.getState();
   if (isOnScreen(ctx.buildId)) ui.closePicker();
@@ -103,7 +113,7 @@ const handlers: { [K in ToolName]: Handler } = {
       .map((p) => `${p.name}: ${Array.isArray(p.value) ? p.value.join("/") : String(p.value)}${p.unit ?? ""}`)
       .join("; ");
     const offers = d.offers
-      .slice(0, 6)
+      .slice(0, 10)
       .map((o) => `${o.shop} ${kr(o.price)} (${o.stock.replace("_", " ")})`)
       .join("; ");
     return `${d.summary.name} (id ${d.summary.id})\ncategory: ${d.summary.categoryPath.join(" > ")}\noffers: ${offers || "none"}\nspecs: ${props || "none listed"}`;
@@ -137,6 +147,29 @@ const handlers: { [K in ToolName]: Handler } = {
     }
     const b = getBuild(ctx.buildId);
     return `${lines.join("; ")}. ${spendLine(budgetSummary(b))} ${compatLine(b)}`;
+  },
+
+  async set_part_shop(input: { product_id: number; shop: string; reason?: string }, ctx, act) {
+    const p = getBuild(ctx.buildId).parts.find((x) => x.productId === input.product_id);
+    if (!p) throw new ToolError(`Product ${input.product_id} isn't in the build.`);
+    const d = await getProduct(input.product_id).catch(() => {
+      throw new ToolError(`Couldn't load offers for ${p.name}.`);
+    });
+    const cheapest = /^(cheapest|best|lowest)$/i.test(input.shop.trim());
+    const offer = cheapest ? bestOffer(d.offers) : shopOffer(d, input.shop);
+    if (!offer) throw new ToolError(`${p.name} has no shop offers right now.`);
+    act("Switching shop", `${p.name} → ${offer.shop}`);
+    useBuilds.getState().update(ctx.buildId, (draft) => {
+      const i = draft.parts.findIndex((x) => x.uid === p.uid);
+      if (i < 0) return;
+      const next = withOffer(draft.parts[i] as typeof p, offer, !cheapest);
+      if (input.reason) next.reason = input.reason;
+      draft.parts[i] = next;
+    });
+    if (isOnScreen(ctx.buildId)) useUI.getState().flash(p.uid);
+    const low = bestOffer(d.offers);
+    const extra = low && low.shop !== offer.shop && low.price < offer.price ? ` (${kr(offer.price - low.price)} more than ${low.shop})` : "";
+    return `${p.name} now from ${offer.shop} at ${kr(offer.price)}${extra}, ${offer.stock.replace("_", " ")}. ${spendLine(budgetSummary(getBuild(ctx.buildId)))}`;
   },
 
   async remove_part(input: { slot: Slot; product_id?: number }, ctx, act) {
@@ -259,6 +292,7 @@ const ACTIVITY_KIND: Record<ToolName, ActivityKind> = {
   get_part_details: "details",
   add_part: "add",
   add_parts: "add",
+  set_part_shop: "price",
   remove_part: "remove",
   set_part_specs: "specs",
   check_compatibility: "compat",

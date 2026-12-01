@@ -139,7 +139,7 @@ function PartRow({ build, part, def, issues }: { build: Build; part: BuildPart; 
               {kr(partTotal(part))}
             </div>
             <div className={cn("truncate text-[12px]", part.inStock === false ? "text-warn" : "text-muted-foreground")}>
-              {part.inStock === false ? "Not in stock" : part.bestShop ?? `${part.shopCount} shops`}
+              {part.inStock === false ? "Not in stock" : part.bestShop ? `${part.shopChosen ? "Buying at " : ""}${part.bestShop}` : `${part.shopCount} shops`}
             </div>
           </div>
         )}

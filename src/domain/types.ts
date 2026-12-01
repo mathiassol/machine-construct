@@ -136,6 +136,8 @@ export interface BuildPart {
   bestShop?: string | null;
   bestUrl?: string | null;
   inStock?: boolean | null;
+  /** The shop was picked on purpose (not just the cheapest offer). */
+  shopChosen?: boolean;
   specs: NormalizedSpecs;
   quantity: number;
   addedBy: "user" | "assistant";

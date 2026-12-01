@@ -70,7 +70,7 @@ export function buildSnapshot(build: Build, now: Date = new Date()): string {
     const id = p.productId ? `id ${p.productId}` : "not in catalog";
     const price = p.owned
       ? `(owned${p.price != null ? `, ~${kr(partTotal(p))} new today` : ""})`
-      : `${p.price != null ? kr(partTotal(p)) : "no price"}${p.bestShop ? ` at ${p.bestShop}` : ""}${p.inStock === false ? " (not in stock)" : ""}`;
+      : `${p.price != null ? kr(partTotal(p)) : "no price"}${p.bestShop ? ` at ${p.bestShop}${p.shopChosen ? " (chosen shop)" : ""}` : ""}${p.inStock === false ? " (not in stock)" : ""}`;
     lines.push(`  - ${SLOT_BY_ID[p.slot].short}: ${p.name} (${id})${q} — ${price} — ${specLine(p.specs) || "specs unknown"}`);
   }
   lines.push(`power: ~${report.powerW} W estimated peak${report.psuW ? ` on a ${report.psuW} W PSU` : ""}`);
