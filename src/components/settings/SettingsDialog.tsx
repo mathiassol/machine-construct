@@ -214,22 +214,27 @@ function WindowSection() {
   return (
     <section className="space-y-2">
       <div className="text-[13px] font-medium">Window</div>
-      <label className="flex items-center gap-3 rounded-lg border p-3">
-        <div className="flex-1">
+      <div className="flex items-center gap-3 rounded-lg border p-3">
+        <label htmlFor="native-titlebar" className="flex-1 cursor-pointer">
           <div className="text-[13px] font-medium">Use the system title bar</div>
           <div className="text-[12px] text-muted-foreground">{needsRestart ? "Restart the app to apply this." : "Takes effect after restarting the app."}</div>
-        </div>
+        </label>
         {needsRestart && (
           <Button
             size="sm"
             variant="secondary"
-            onClick={() => void import("@tauri-apps/api/core").then(({ invoke }) => invoke("app_restart"))}
+            onClick={async () => {
+              // Make sure the choice is on disk before the new process reads it.
+              await useSettings.getState().save({});
+              const { invoke } = await import("@tauri-apps/api/core");
+              await invoke("app_restart");
+            }}
           >
             Restart now
           </Button>
         )}
-        <Switch checked={native} onCheckedChange={(v) => void useSettings.getState().save({ nativeTitlebar: v })} />
-      </label>
+        <Switch id="native-titlebar" checked={native} onCheckedChange={(v) => void useSettings.getState().save({ nativeTitlebar: v })} />
+      </div>
     </section>
   );
 }

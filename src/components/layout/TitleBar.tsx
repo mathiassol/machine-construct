@@ -59,7 +59,9 @@ export function TitleBar() {
   const mac = chrome.platform === "macos";
 
   return (
-    <div data-tauri-drag-region className={cn("flex h-9 shrink-0 select-none items-center border-b bg-panel", mac ? "pl-[78px]" : "pl-3")}>
+    // Above dialog overlays (z-50) and clickable even while a modal disables the page: window
+    // controls must always work.
+    <div data-tauri-drag-region className={cn("pointer-events-auto relative z-[60] flex h-9 shrink-0 select-none items-center border-b bg-panel", mac ? "pl-[78px]" : "pl-3")}>
       <div data-tauri-drag-region className="flex items-center gap-2">
         <LogoMark className="pointer-events-none size-[18px] text-foreground" />
         <span data-tauri-drag-region className="text-[12.5px] font-semibold tracking-tight">

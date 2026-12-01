@@ -1,6 +1,6 @@
 [package]
 name = "machine-construct"
-version = "0.3.0"
+version = "0.4.0"
 description = "Machine Construct - PC and server builder"
 authors = ["mathiassol"]
 license = "MIT"

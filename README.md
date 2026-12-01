@@ -17,6 +17,8 @@ Building a machine usually means a price site in one tab, spec sheets in five mo
 - **Price timing.** Up to two years of price history per product, how each product behaved in past Norwegian sales (Black Week, Singles Day, Romjulsalg, Januarsalg), and a 60-day forecast with a buy/wait verdict. The assistant can add market events it finds (launches, shortages, currency) to the forecast.
 - **Upgrade the computer you have.** New build → *Upgrade this computer* scans this PC's processor, motherboard, memory, graphics card and drives (no admin rights needed), finds them in the price list, lets you fix anything it got wrong, and asks the assistant what's worth upgrading first. It answers with a ranked upgrade plan you can apply with one click. Builds work without a budget too.
 - **Targets and notes.** "32 GB DDR5", "quiet under load", "SSD: latency over sequential speed". They steer every pick, and the assistant writes its own as it learns what you care about.
+- **Manage builds.** Rename, duplicate or delete a build from its right-click menu in the sidebar or overview, the **⋯** menu in the build header, or the command palette (Ctrl/Cmd+K). Deleting asks first.
+- **Feels like a desktop app.** Its own title bar on Windows, Linux and macOS (macOS keeps its traffic lights). Prefer your system's? Settings → Window → *Use the system title bar*, then restart. No browser right-click menu, reload, zoom, print, find or back/forward shortcuts; text fields keep cut, copy and paste.
 
 Every build keeps its own assistant session. Context and long conversations are managed automatically.
 
