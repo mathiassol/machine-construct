@@ -203,7 +203,16 @@ function rules(build: BuildLike): Issue[] {
   // Essentials
   const missing = SLOTS.filter((s) => isEssential(s.slot, kind) && !parts.some((p) => p.slot === s.slot)).map((s) => s.slot);
   if (missing.length) {
-    push({ id: "missing", severity: "info", title: "Build incomplete", detail: `Still needed: ${missing.map((s) => SLOT_BY_ID[s].label).join(", ")}.`, slots: missing });
+    const imported = parts.some((p) => p.owned);
+    push({
+      id: "missing",
+      severity: "info",
+      title: imported ? "Not everything listed" : "Build incomplete",
+      detail: imported
+        ? `Add your ${missing.map((s) => SLOT_BY_ID[s].label.toLowerCase()).join(", ")} to check fit and power too.`
+        : `Still needed: ${missing.map((s) => SLOT_BY_ID[s].label).join(", ")}.`,
+      slots: missing,
+    });
   }
   return out;
 }
@@ -213,7 +222,7 @@ export function checkBuild(build: BuildLike): CompatReport {
   const power = estimatePower(build.parts);
   const status: CompatReport["status"] = issues.some((i) => i.severity === "error")
     ? "error"
-    : issues.some((i) => i.id === "missing")
+    : issues.some((i) => i.id === "missing") && !build.parts.some((p) => p.owned)
       ? "incomplete"
       : issues.some((i) => i.severity === "warning")
         ? "warning"

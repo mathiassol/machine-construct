@@ -25,6 +25,8 @@ export interface ImportItem {
   queries: string[];
   specs: NormalizedSpecs;
   quantity: number;
+  /** Known maker (e.g. graphics card brand): a match from another maker is only a "check". */
+  brand?: string;
 }
 
 export interface ImportPlan {
@@ -191,6 +193,7 @@ export function planImport(raw: RawHardware): ImportPlan {
       queries: maker ? [`${maker} ${chip}`, chip] : [chip],
       specs: tdpW ? { tdpW } : {},
       quantity: 1,
+      brand: maker,
     });
   });
   if (!discrete.length && gpus.length) notes.push("Uses the processor's built-in graphics.");
@@ -247,7 +250,7 @@ export function scoreMatch(query: string, name: string): number {
 
 export type MatchConfidence = "matched" | "check" | "none";
 
-export function pickBest(query: string, results: ProductSummary[]): { product: ProductSummary; score: number; confidence: MatchConfidence } | null {
+export function pickBest(query: string, results: ProductSummary[], brand?: string): { product: ProductSummary; score: number; confidence: MatchConfidence } | null {
   let best: { product: ProductSummary; score: number } | null = null;
   for (const r of results) {
     const score = scoreMatch(query, r.name);
@@ -255,5 +258,6 @@ export function pickBest(query: string, results: ProductSummary[]): { product: P
     if (!best || score > best.score || (score === best.score && best.product.price == null && r.price != null)) best = { product: r, score };
   }
   if (!best || best.score < 0.6) return null;
-  return { ...best, confidence: best.score >= 0.95 ? "matched" : "check" };
+  const sameMaker = !brand || best.product.name.toLowerCase().includes(brand.toLowerCase());
+  return { ...best, confidence: best.score >= 0.95 && sameMaker ? "matched" : "check" };
 }

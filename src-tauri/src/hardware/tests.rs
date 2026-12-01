@@ -70,3 +70,11 @@ fn macos_normalizes_system_profiler() {
     assert_eq!(v["disks"][0]["model"], "APPLE SSD AP0512Z");
     assert!(v["notes"][0].as_str().unwrap().contains("Apple"));
 }
+
+#[test]
+#[ignore]
+fn live_detect_prints_this_machine() {
+    let v = super::collect_for_test().expect("detect");
+    println!("{}", serde_json::to_string_pretty(&v).unwrap());
+    assert!(v.get("platform").is_some());
+}

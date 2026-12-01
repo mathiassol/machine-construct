@@ -79,6 +79,12 @@ describe("matching", () => {
     expect(scoreMatch("CMK32GX5M2D6000Z38", "Corsair Vengeance DDR5 6000MHz 32GB (CMK32GX5M2D6000Z38)")).toBe(1);
   });
 
+  it("downgrades a match from a different card maker to 'check'", () => {
+    const hit = pickBest("GeForce RTX 3070 Ti", [p(5, "Palit GeForce RTX 3070 Ti GameRock 8GB")], "Asus");
+    expect(hit?.confidence).toBe("check");
+    expect(pickBest("Asus GeForce RTX 3070 Ti", [p(6, "Asus GeForce RTX 3070 Ti TUF Gaming 8GB")], "Asus")?.confidence).toBe("matched");
+  });
+
   it("reports weak or no matches honestly", () => {
     expect(pickBest("GeForce RTX 3070 Ti", [p(3, "GeForce RTX 3060 12GB")])?.confidence ?? "none").not.toBe("matched");
     expect(pickBest("Mystery Board 9000", [])).toBeNull();

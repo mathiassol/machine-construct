@@ -24,7 +24,7 @@ async function matchOne(item: ImportItem): Promise<ImportMatch> {
   for (const q of item.queries.slice(0, 2)) {
     try {
       const results = await bridge.search(q, SLOT_BY_ID[item.slot].categoryIds, 12);
-      const hit = pickBest(q, results);
+      const hit = pickBest(q, results, item.brand);
       if (hit && (!best || hit.score > best.score)) best = hit;
       if (best?.confidence === "matched") break;
     } catch {

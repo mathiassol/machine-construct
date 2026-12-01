@@ -110,6 +110,15 @@ describe("checkBuild", () => {
     expect(errors(parts)).toContain("Not enough M.2 slots");
   });
 
+  it("an imported computer isn't 'incomplete' just because some parts couldn't be detected", () => {
+    const parts = full()
+      .filter((p) => !["psu", "case", "cooler"].includes(p.slot))
+      .map((p) => ({ ...p, owned: true }));
+    const report = run(parts);
+    expect(report.status).not.toBe("incomplete");
+    expect(report.issues.find((i) => i.id === "missing")).toMatchObject({ severity: "info", title: "Not everything listed" });
+  });
+
   it("missing essentials make the build incomplete", () => {
     const report = run([part("cpu", "cpu")]);
     expect(report.status).toBe("incomplete");

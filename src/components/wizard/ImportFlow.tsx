@@ -106,7 +106,8 @@ export function ImportFlow({ onBack }: { onBack(): void }) {
     }
   };
 
-  const missingLabel = plan?.missing.map((s) => SLOT_BY_ID[s].label.toLowerCase()).join(", ");
+  const names = (plan?.missing ?? []).map((s) => (s === "cooler" ? "CPU cooler" : SLOT_BY_ID[s].label.toLowerCase()));
+  const missingLabel = names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}` : names[0];
 
   return (
     <>

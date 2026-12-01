@@ -99,3 +99,8 @@ fn collect() -> Result<Value, String> {
 pub async fn hardware_detect() -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(collect).await.map_err(|e| e.to_string())?
 }
+
+#[cfg(test)]
+pub(crate) fn collect_for_test() -> Result<Value, String> {
+    collect()
+}

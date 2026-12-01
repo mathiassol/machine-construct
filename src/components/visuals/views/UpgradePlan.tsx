@@ -39,7 +39,6 @@ export function UpgradePlan({ build, steps }: { build: Build; steps: Step[] }) {
     return out;
   }, [ids.join(",")]);
   const [busy, setBusy] = useState<number | null>(null);
-  const total = steps.reduce((a, s) => a + (s.cost ?? 0), 0);
 
   return (
     <div className="space-y-2">
@@ -98,12 +97,6 @@ export function UpgradePlan({ build, steps }: { build: Build; steps: Step[] }) {
           </div>
         );
       })}
-      {total > 0 && (
-        <div className="flex justify-end gap-2 pt-1 text-[13px]">
-          <span className="text-muted-foreground">All of it</span>
-          <span className="font-semibold tabular-nums">{kr(total)}</span>
-        </div>
-      )}
     </div>
   );
 }
