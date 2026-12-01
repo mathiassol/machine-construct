@@ -29,6 +29,19 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
 
+      # The AppImage bundler downloads this plugin anonymously from GitHub, which gets throttled on
+      # shared runners (hash mismatch on an error page). Fetch it authenticated into Tauri's cache;
+      # the bundler skips the download when the file is already there.
+      - name: Pre-fetch AppImage GStreamer plugin
+        if: startsWith(matrix.platform, 'ubuntu')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p ~/.cache/tauri/gstreamer-1.0/x86_64
+          gh release download gst-plugin-tauri-v0.0.2 --repo tauri-apps/tauri-gstreamer-plugin \
+            --pattern libgsttauriasset-x86_64.so \
+            --output ~/.cache/tauri/gstreamer-1.0/x86_64/libgsttauriasset.so --clobber
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
