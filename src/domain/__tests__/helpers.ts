@@ -10,7 +10,7 @@ export function part(slot: Slot, key: FixtureKey, quantity = 1): BuildPart {
   return {
     uid: `${slot}-${key}`,
     slot,
-    productId: 1,
+    productId: Object.keys(fixture).indexOf(key) + 1,
     name: fixture[key].name,
     image: null,
     price: 1000,

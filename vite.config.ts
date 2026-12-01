@@ -18,6 +18,17 @@ export default defineConfig({
     host: host || false,
     hmr: host ? { protocol: "ws", host, port: 1421 } : undefined,
     watch: { ignored: ["**/src-tauri/**"] },
+    // Browser-only dev mode: forward price queries so the UI works outside Tauri.
+    proxy: {
+      "/__pj": {
+        target: "https://www.prisjakt.no",
+        changeOrigin: true,
+        rewrite: () => "/_internal/graphql?release=2025-01-01&version=1&main=search",
+        headers: {
+          "user-agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+        },
+      },
+    },
   },
   build: {
     target: "es2022",
