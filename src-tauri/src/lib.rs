@@ -1,4 +1,7 @@
 mod pricing;
+mod storage;
+#[cfg(test)]
+mod storage_tests;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
@@ -10,6 +13,11 @@ pub fn run() {
             pricing::pricing_product,
             pricing::pricing_history,
             pricing::pricing_events,
+            storage::builds_list,
+            storage::build_save,
+            storage::build_delete,
+            storage::settings_get,
+            storage::settings_save,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
