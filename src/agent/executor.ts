@@ -42,6 +42,26 @@ function compatLine(build: Build): string {
 
 type Handler = (input: never, ctx: ToolContext, act: (label: string, detail?: string) => void) => Promise<string>;
 
+type AddInput = { product_id: number; slot: Slot; quantity?: number; reason: string };
+
+function spendLine(sum: ReturnType<typeof budgetSummary>): string {
+  return sum.noBudget ? `New parts so far ${kr(sum.total)} (no fixed budget).` : `Build total ${kr(sum.total)} of ${kr(sum.target)} target.`;
+}
+
+async function addOne(input: AddInput, ctx: ToolContext, act: (label: string, detail?: string) => void): Promise<string> {
+  const d = await getProduct(input.product_id).catch(() => {
+    throw new ToolError(`No product with id ${input.product_id}; search again and use an id from the results.`);
+  });
+  act(`Adding to ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, d.summary.name);
+  const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason });
+  useBuilds.getState().addPart(ctx.buildId, part);
+  const ui = useUI.getState();
+  if (isOnScreen(ctx.buildId)) ui.closePicker();
+  const placed = getBuild(ctx.buildId).parts.find((p) => p.productId === part.productId && p.slot === part.slot);
+  if (placed) ui.flash(placed.uid);
+  return d.summary.name;
+}
+
 const handlers: { [K in ToolName]: Handler } = {
   async search_parts(input: { slot: Slot; query: string; max_price?: number; limit?: number }, ctx, act) {
     act(`Searching ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, input.query);
@@ -89,21 +109,34 @@ const handlers: { [K in ToolName]: Handler } = {
     return `${d.summary.name} (id ${d.summary.id})\ncategory: ${d.summary.categoryPath.join(" > ")}\noffers: ${offers || "none"}\nspecs: ${props || "none listed"}`;
   },
 
-  async add_part(input: { product_id: number; slot: Slot; quantity?: number; reason: string }, ctx, act) {
+  async add_part(input: AddInput, ctx, act) {
     getBuild(ctx.buildId);
-    const d = await getProduct(input.product_id).catch(() => {
-      throw new ToolError(`No product with id ${input.product_id}; search again and use an id from the results.`);
-    });
-    act(`Adding to ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, d.summary.name);
-    const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason });
-    useBuilds.getState().addPart(ctx.buildId, part);
-    const ui = useUI.getState();
-    if (isOnScreen(ctx.buildId)) ui.closePicker();
-    const placed = getBuild(ctx.buildId).parts.find((p) => p.productId === part.productId && p.slot === part.slot);
-    if (placed) ui.flash(placed.uid);
+    const name = await addOne(input, ctx, act);
     const b = getBuild(ctx.buildId);
     const sum = budgetSummary(b);
-    return `Added ${d.summary.name} at ${kr(part.price)}${part.bestShop ? ` (${part.bestShop})` : ""}. Build total ${kr(sum.total)} of ${kr(sum.target)} target. ${compatLine(b)}`;
+    const part = b.parts.find((p) => p.productId === input.product_id && p.slot === input.slot);
+    return `Added ${name} at ${kr(part?.price ?? null)}${part?.bestShop ? ` (${part.bestShop})` : ""}. ${spendLine(sum)} ${compatLine(b)}`;
+  },
+
+  async add_parts(input: { parts: AddInput[] }, ctx, act) {
+    getBuild(ctx.buildId);
+    act(`Adding ${input.parts.length} parts`);
+    const lines: string[] = [];
+    for (const item of input.parts) {
+      // Each part gets its own activity line so the user sees them land one by one.
+      const a: Activity = { id: uid("a_"), kind: "add", label: `Adding to ${SLOT_BY_ID[item.slot].label.toLowerCase()}`, status: "running" };
+      const sub = (label: string, detail?: string) => ctx.onActivity({ ...a, label, detail });
+      try {
+        const name = await addOne(item, ctx, sub);
+        ctx.onActivity({ ...a, detail: name, status: "done" });
+        lines.push(`added ${name}`);
+      } catch (e) {
+        ctx.onActivity({ ...a, status: "error" });
+        lines.push(`id ${item.product_id}: ${e instanceof Error ? e.message : String(e)}`);
+      }
+    }
+    const b = getBuild(ctx.buildId);
+    return `${lines.join("; ")}. ${spendLine(budgetSummary(b))} ${compatLine(b)}`;
   },
 
   async remove_part(input: { slot: Slot; product_id?: number }, ctx, act) {
@@ -225,6 +258,7 @@ const ACTIVITY_KIND: Record<ToolName, ActivityKind> = {
   search_parts: "search",
   get_part_details: "details",
   add_part: "add",
+  add_parts: "add",
   remove_part: "remove",
   set_part_specs: "specs",
   check_compatibility: "compat",

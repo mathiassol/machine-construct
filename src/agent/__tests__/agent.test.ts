@@ -97,6 +97,48 @@ describe("executeTool", () => {
   });
 });
 
+describe("upgrade builds", () => {
+  beforeEach(() => installBridge());
+
+  it("snapshot marks owned parts and an open budget", async () => {
+    const id = freshBuild();
+    useBuilds.getState().update(id, (d) => {
+      d.budget = { target: 0, flexibility: "open" };
+    });
+    await executeTool("add_part", { product_id: 101, slot: "cpu", reason: "x" }, ctx(id));
+    useBuilds.getState().update(id, (d) => void (d.parts[0].owned = true));
+    const s = buildSnapshot(useBuilds.getState().builds[id], new Date("2026-12-01T10:00:00Z"));
+    expect(s).toMatch(/budget: none set/);
+    expect(s).toMatch(/upgrade build/i);
+    expect(s).toMatch(/AMD Ryzen 7 9800X3D.*\(owned/);
+  });
+
+  it("add_parts commits several picks in one call and reports each", async () => {
+    const id = freshBuild();
+    const r = await executeTool(
+      "add_parts",
+      { parts: [{ product_id: 101, slot: "cpu", reason: "fast" }, { product_id: 103, slot: "motherboard", reason: "fits" }, { product_id: 999, slot: "gpu", reason: "?" }] },
+      ctx(id),
+    );
+    const b = useBuilds.getState().builds[id];
+    expect(b.parts.map((p) => p.slot).sort()).toEqual(["cpu", "motherboard"]);
+    expect(r.isError).toBeFalsy();
+    expect(r.content).toMatch(/999/); // the bad id is reported, the rest still added
+  });
+
+  it("validates the upgrade_plan visual", async () => {
+    const id = freshBuild();
+    const ok = await executeTool(
+      "show_visual",
+      { type: "upgrade_plan", title: "What to upgrade", data: { steps: [{ slot: "gpu", title: "Graphics card", product_id: 102, cost: 7990, impact: 5, note: "Biggest gain at 1440p" }] } },
+      ctx(id),
+    );
+    expect(ok.isError).toBeFalsy();
+    const bad = await executeTool("show_visual", { type: "upgrade_plan", title: "x", data: { steps: [{ slot: "gpu", impact: 9 }] } }, ctx(id));
+    expect(bad.isError).toBe(true);
+  });
+});
+
 describe("buildSnapshot", () => {
   it("summarises parts, budget and compatibility", async () => {
     installBridge();

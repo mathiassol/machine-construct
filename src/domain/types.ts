@@ -181,7 +181,8 @@ export type VisualType =
   | "spec_radar"
   | "insight_cards"
   | "buy_timeline"
-  | "bar_chart";
+  | "bar_chart"
+  | "upgrade_plan";
 
 export interface Visual {
   id: string;

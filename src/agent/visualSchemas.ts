@@ -62,6 +62,22 @@ export const VISUAL_SCHEMAS = {
     note: z.string().max(160).optional(),
     bars: z.array(z.object({ label: z.string().max(48), value: z.number(), highlight: z.boolean().optional() })).min(1).max(12),
   }),
+  upgrade_plan: z.object({
+    steps: z
+      .array(
+        z.object({
+          slot,
+          title: z.string().max(60),
+          current: z.string().max(80).optional(),
+          product_id: productId.optional(),
+          cost: z.number().min(0).optional(),
+          impact: z.number().int().min(1).max(5),
+          note: z.string().max(180).optional(),
+        }),
+      )
+      .min(1)
+      .max(8),
+  }),
 } satisfies Record<VisualType, z.ZodTypeAny>;
 
 export type VisualData<T extends VisualType> = z.infer<(typeof VISUAL_SCHEMAS)[T]>;

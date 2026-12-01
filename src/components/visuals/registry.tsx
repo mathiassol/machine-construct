@@ -1,4 +1,4 @@
-import { BarChart3, Columns3, GitCompareArrows, Grid2x2, LayoutList, LineChart, PieChart, Radar, Ruler, Timer, Zap, type LucideIcon } from "lucide-react";
+import { ArrowUpCircle, BarChart3, Columns3, GitCompareArrows, Grid2x2, LayoutList, LineChart, PieChart, Radar, Ruler, Timer, Zap, type LucideIcon } from "lucide-react";
 import type { Build, VisualType } from "@/domain/types";
 import { BarChartView } from "./views/BarChartView";
 import { BudgetBreakdown } from "./views/BudgetBreakdown";
@@ -11,6 +11,7 @@ import { PowerBudget } from "./views/PowerBudget";
 import { PriceCompare } from "./views/PriceCompare";
 import { PriceForecast } from "./views/PriceForecast";
 import { SpecRadar } from "./views/SpecRadar";
+import { UpgradePlan } from "./views/UpgradePlan";
 
 export interface VisualProps {
   build: Build;
@@ -31,4 +32,5 @@ export const VISUAL_META: Record<VisualType, { label: string; icon: LucideIcon; 
   insight_cards: { label: "Key numbers", icon: Grid2x2, component: ({ data }) => <InsightCards cards={data.cards} /> },
   buy_timeline: { label: "Buying plan", icon: Timer, component: ({ build, data }) => <BuyTimeline build={build} steps={data.steps} /> },
   bar_chart: { label: "Chart", icon: BarChart3, component: ({ data }) => <BarChartView bars={data.bars} unit={data.unit} note={data.note} /> },
+  upgrade_plan: { label: "Upgrade plan", icon: ArrowUpCircle, component: ({ build, data }) => <UpgradePlan build={build} steps={data.steps} />, wide: true },
 };

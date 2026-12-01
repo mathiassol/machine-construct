@@ -56,6 +56,19 @@ export const TOOL_INPUTS = {
     quantity: z.number().int().min(1).max(32).optional(),
     reason: z.string().max(200).describe("One short sentence shown to the user, e.g. 'Best gaming CPU for the money'"),
   }),
+  add_parts: z.object({
+    parts: z
+      .array(
+        z.object({
+          product_id: productId,
+          slot,
+          quantity: z.number().int().min(1).max(32).optional(),
+          reason: z.string().max(200),
+        }),
+      )
+      .min(1)
+      .max(12),
+  }),
   remove_part: z.object({
     slot,
     product_id: productId.optional().describe("Which product to remove when the slot holds several"),
@@ -108,6 +121,8 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     "Get full specs, shop offers and stock for one product. Use before adding a part you haven't verified.",
   add_part:
     "Put a product into the build (replaces the existing part in single slots like cpu/motherboard/case/psu/cooler; adds alongside in memory/gpu/storage/fans/network). The slot glows for the user.",
+  add_parts:
+    "Put several products into the build in one call (same rules as add_part, applied in order). Prefer this when committing more than one pick — it is much faster than separate add_part calls.",
   remove_part: "Remove a part from the build.",
   set_part_specs:
     "Fill in or correct spec fields for a part already in the build when the shop data is missing them, so compatibility checks work. Use only values you're confident about.",
@@ -127,7 +142,8 @@ const DESCRIPTIONS: Record<ToolName, string> = {
 - spec_radar: {axes: [3-8 labels], series: [{label, values: [0-10 per axis]}]}
 - insight_cards: {cards: [{title, value, detail?, tone?: good|warn|bad|neutral}]}
 - buy_timeline: {steps: [{label, action: buy_now|wait|watch, date?, product_id?, note?}]}
-- bar_chart: {bars: [{label, value, highlight?}], unit?, note?}`,
+- bar_chart: {bars: [{label, value, highlight?}], unit?, note?}
+- upgrade_plan: {steps: [{slot, title, current?, product_id?, cost?, impact: 1-5, note?}]} — ranked upgrades for an existing computer, best first`,
   suggest_replies: "Show 1–4 tappable follow-up replies under your message, phrased as the user would say them.",
 };
 

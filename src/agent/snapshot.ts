@@ -46,20 +46,32 @@ export function buildSnapshot(build: Build, now: Date = new Date()): string {
   const lines: string[] = ["<build_state>"];
   lines.push(`today: ${now.toISOString().slice(0, 10)}`);
   lines.push(`build: "${build.name}" — ${build.kind}${build.useCase ? ` — use case: ${build.useCase}` : ""}`);
-  lines.push(
-    `budget: target ${kr(b.target)}${b.max ? `, max ${kr(b.max)}` : ""} (${build.budget.flexibility}); spent ${kr(b.total)}; ${b.remaining >= 0 ? `remaining ${kr(b.remaining)}` : `over target by ${kr(-b.remaining)}`}`,
-  );
-  const alloc = b.perSlot.filter((s) => s.planned > 0).map((s) => `${s.slot} ${kr(s.planned)}`);
-  if (alloc.length) lines.push(`allocation guide: ${alloc.join(", ")}`);
+  const owned = build.parts.some((p) => p.owned);
+  if (owned) {
+    lines.push(
+      "upgrade build: parts marked (owned) are already in the user's computer and cost nothing; spend counts only new parts. Rank upgrades by real-world gain per krone for the use case, mind bottlenecks and platform limits (socket, memory type, PSU, case clearance). Replacing an owned part = add the new part (it replaces the owned one in single slots; remove_part an owned kit/drive you replace in multi slots).",
+    );
+  }
+  if (b.noBudget) {
+    lines.push(`budget: none set (open) — suggest good-value options with prices; spent so far ${kr(b.total)}`);
+  } else {
+    lines.push(
+      `budget: target ${kr(b.target)}${b.max ? `, max ${kr(b.max)}` : ""} (${build.budget.flexibility}); spent ${kr(b.total)}; ${b.remaining >= 0 ? `remaining ${kr(b.remaining)}` : `over target by ${kr(-b.remaining)}`}`,
+    );
+    const alloc = b.perSlot.filter((s) => s.planned > 0).map((s) => `${s.slot} ${kr(s.planned)}`);
+    if (alloc.length && !owned) lines.push(`allocation guide: ${alloc.join(", ")}`);
+  }
   if (build.targets.length) lines.push(`targets: ${build.targets.map((t) => `[${t.priority}]${t.slot ? ` ${t.slot}:` : ""} ${t.text}`).join("; ")}`);
   if (build.notes.length) lines.push(`notes: ${build.notes.map((n) => `${n.slot ? `${n.slot}: ` : ""}${n.text}`).join("; ")}`);
   lines.push("parts:");
   if (!build.parts.length) lines.push("  (none yet)");
   for (const p of build.parts) {
     const q = p.quantity > 1 ? ` ×${p.quantity}` : "";
-    lines.push(
-      `  - ${SLOT_BY_ID[p.slot].short}: ${p.name} (id ${p.productId})${q} — ${p.price != null ? kr(partTotal(p)) : "no price"}${p.bestShop ? ` at ${p.bestShop}` : ""}${p.inStock === false ? " (not in stock)" : ""} — ${specLine(p.specs) || "specs unknown"}`,
-    );
+    const id = p.productId ? `id ${p.productId}` : "not in catalog";
+    const price = p.owned
+      ? `(owned${p.price != null ? `, ~${kr(partTotal(p))} new today` : ""})`
+      : `${p.price != null ? kr(partTotal(p)) : "no price"}${p.bestShop ? ` at ${p.bestShop}` : ""}${p.inStock === false ? " (not in stock)" : ""}`;
+    lines.push(`  - ${SLOT_BY_ID[p.slot].short}: ${p.name} (${id})${q} — ${price} — ${specLine(p.specs) || "specs unknown"}`);
   }
   lines.push(`power: ~${report.powerW} W estimated peak${report.psuW ? ` on a ${report.psuW} W PSU` : ""}`);
   lines.push(`compatibility: ${report.status}`);
