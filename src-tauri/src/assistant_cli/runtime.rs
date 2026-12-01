@@ -42,6 +42,19 @@ fn command_for(path: &Path) -> Command {
     };
     #[cfg(windows)]
     c.creation_flags(CREATE_NO_WINDOW);
+    // GUI apps (notably on macOS) start with a minimal PATH; an npm-installed `claude` needs
+    // `node` next to it or in the usual Homebrew locations.
+    #[cfg(not(windows))]
+    {
+        let mut dirs: Vec<PathBuf> = path.parent().map(|p| vec![p.to_path_buf()]).unwrap_or_default();
+        dirs.extend(["/opt/homebrew/bin", "/usr/local/bin", "/usr/bin", "/bin"].iter().map(PathBuf::from));
+        if let Some(existing) = std::env::var_os("PATH") {
+            dirs.extend(std::env::split_paths(&existing));
+        }
+        if let Ok(joined) = std::env::join_paths(dirs) {
+            c.env("PATH", joined);
+        }
+    }
     c
 }
 

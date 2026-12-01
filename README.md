@@ -33,7 +33,12 @@ The installers aren't code-signed yet. On Windows, choose **More info → Run an
 
 ### Connect the assistant
 
-The assistant runs on your own Anthropic API key. Open **Settings**, paste the key, and pick a response depth. The key is stored locally in the app's data folder and only sent to the API. Everything else (prices, picker, compatibility, budget, forecasts) works without a key.
+Open **Settings → Assistant connection** and pick one:
+
+- **Claude subscription.** Uses your own Claude plan (Pro, Max, Team or Enterprise) through the [Claude Code](https://code.claude.com/docs/en/setup) app installed on your computer. Install it, then click **Sign in**: sign-in happens in Claude Code's own window, and Machine Construct only checks whether you're signed in. It never sees or stores your Claude credentials. Usage counts toward your own plan.
+- **API key.** Paste your own Anthropic API key. It's stored locally in the app's data folder and only sent to the API.
+
+Everything else (prices, picker, compatibility, budget, forecasts) works without either.
 
 ## Develop
 
@@ -53,12 +58,13 @@ npm run tauri build    # installer for the current OS
 ```
 src/
   domain/       pure logic: spec normalisation, compatibility rules, power, budget, price analysis
-  agent/        system prompt, tool schemas, tool executor, streaming tool loop
+  agent/        system prompt, tool schemas, tool executor; API loop and Claude-subscription turn
   state/        Zustand stores (builds, UI, chat runtime, settings)
   components/   workspace, picker, wizard, chat, visual library
 src-tauri/
   src/pricing/  price provider (cached), behind one module so it can be swapped
   src/storage.rs  local JSON storage for builds and settings
+  src/assistant_cli/  runs the user's own Claude Code headless and serves the app's tools to it over a local MCP server
 ```
 
 Releases are built by GitHub Actions (`.github/workflows/release.yml`) when a `v*` tag is pushed.
