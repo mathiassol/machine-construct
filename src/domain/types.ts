@@ -226,6 +226,8 @@ export interface Conversation {
   /** Raw API message params, kept verbatim so thinking/compaction blocks round-trip. */
   api: unknown[];
   display: ChatMessage[];
+  /** Session in the user's own Claude Code, when the subscription connection is used. */
+  cli?: { sessionId: string };
 }
 
 export interface Build {

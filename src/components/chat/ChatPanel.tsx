@@ -117,16 +117,27 @@ function KeyCard() {
     <div className="m-4 rounded-lg border p-4">
       <KeyRound className="size-5 text-muted-foreground" />
       <div className="mt-3 text-[14px] font-medium">Connect the assistant</div>
-      <p className="mt-1 text-[12.5px] text-muted-foreground">Add your assistant key to get picks, comparisons and price timing right here. Everything else in the app works without it.</p>
-      <Button size="sm" className="mt-3" onClick={() => useUI.getState().setSettingsOpen(true)}>
-        Add key
-      </Button>
+      <p className="mt-1 text-[12.5px] text-muted-foreground">Use your own Claude plan or an API key to get picks, comparisons and price timing right here. Everything else in the app works without it.</p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <Button
+          size="sm"
+          onClick={() => {
+            void useSettings.getState().save({ provider: "subscription" });
+            useUI.getState().setSettingsOpen(true);
+          }}
+        >
+          Use my Claude subscription
+        </Button>
+        <Button size="sm" variant="secondary" onClick={() => useUI.getState().setSettingsOpen(true)}>
+          Add API key
+        </Button>
+      </div>
     </div>
   );
 }
 
 export function ChatPanel({ build }: { build: Build }) {
-  const hasKey = useSettings((s) => s.apiKey.trim().length > 0);
+  const hasKey = useSettings((s) => s.provider === "subscription" || s.apiKey.trim().length > 0);
   const streaming = useChat((s) => !!s.streaming[build.id]);
   const live = useChat((s) => s.live[build.id]);
   const draft = useChat((s) => s.drafts[build.id] ?? "");

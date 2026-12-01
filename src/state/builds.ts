@@ -79,7 +79,11 @@ export function migrate(raw: Build): Build {
         addedAt: p.addedAt ?? now,
       })),
     visuals: arr<Build["visuals"][number]>(b.visuals).filter((v) => typeof v.type === "string"),
-    conversation: { api: Array.isArray(conv.api) ? conv.api : [], display: arr<Build["conversation"]["display"][number]>(conv.display) },
+    conversation: {
+      api: Array.isArray(conv.api) ? conv.api : [],
+      display: arr<Build["conversation"]["display"][number]>(conv.display),
+      ...(typeof conv.cli?.sessionId === "string" ? { cli: { sessionId: conv.cli.sessionId } } : {}),
+    },
     createdAt: b.createdAt ?? b.updatedAt ?? now,
     updatedAt: b.updatedAt ?? now,
   };

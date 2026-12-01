@@ -1,5 +1,7 @@
+import { tauriCliBridge } from "@/lib/cliBridge";
 import { useChat } from "@/state/chat";
 import { useSettings } from "@/state/settings";
+import { runCliTurn } from "./cliTurn";
 import { createClient, MODEL, runAgentTurn, type Effort, type StreamingClient, type TurnResult } from "./loop";
 
 const EFFORT: Record<"quick" | "balanced" | "thorough", Effort> = { quick: "low", balanced: "medium", thorough: "high" };
@@ -10,15 +12,20 @@ function clientFor(key: string): StreamingClient {
   return cached.client;
 }
 
+/** Whether the chosen connection is configured enough to try a turn. */
 export function assistantReady(): boolean {
-  return useSettings.getState().apiKey.trim().length > 0;
+  const s = useSettings.getState();
+  return s.provider === "subscription" || s.apiKey.trim().length > 0;
 }
 
-/** Send a user message to the build's assistant session. */
+/** Send a user message to the build's assistant session, through the chosen connection. */
 export async function sendMessage(buildId: string, text: string, opts: { hiddenUser?: boolean } = {}): Promise<TurnResult> {
-  const { apiKey, depth } = useSettings.getState();
-  if (!apiKey.trim()) return { kind: "auth", message: "Add your assistant key in Settings to start." };
+  const { apiKey, depth, provider } = useSettings.getState();
   if (useChat.getState().streaming[buildId]) return { kind: "error", message: "Already working on it." };
+  if (provider === "subscription") {
+    return runCliTurn(buildId, text.trim(), { bridge: tauriCliBridge, effort: EFFORT[depth] }, opts);
+  }
+  if (!apiKey.trim()) return { kind: "auth", message: "Add your assistant key in Settings to start." };
   return runAgentTurn(buildId, text.trim(), { client: clientFor(apiKey.trim()), model: MODEL, effort: EFFORT[depth] }, opts);
 }
 

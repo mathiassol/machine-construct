@@ -91,7 +91,7 @@ function Chip({ active, onClick, children }: { active?: boolean; onClick(): void
 export function NewBuildWizard() {
   const open = useUI((s) => s.wizardOpen);
   const setOpen = useUI((s) => s.setWizardOpen);
-  const hasKey = useSettings((s) => s.apiKey.trim().length > 0);
+  const hasKey = useSettings((s) => s.provider === "subscription" || s.apiKey.trim().length > 0);
 
   const [step, setStep] = useState(0);
   const [kind, setKind] = useState<BuildKind>("gaming");
@@ -266,7 +266,7 @@ export function NewBuildWizard() {
                     <Sparkles className="size-4 text-trace" />
                     <div className="flex-1">
                       <div className="text-[13px] font-medium">Let the assistant draft it</div>
-                      <div className="text-[12px] text-muted-foreground">{hasKey ? "You'll see it pick parts live. Change anything afterwards." : "Add an assistant key in Settings to use this."}</div>
+                      <div className="text-[12px] text-muted-foreground">{hasKey ? "You'll see it pick parts live. Change anything afterwards." : "Connect the assistant in Settings to use this."}</div>
                     </div>
                     <Switch checked={draft && hasKey} disabled={!hasKey} onCheckedChange={setDraft} />
                   </label>

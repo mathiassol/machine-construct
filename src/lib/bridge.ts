@@ -3,6 +3,8 @@ import type { Build, HistoryPoint, ProductDetail, ProductSummary, SaleEvent } fr
 export type HistoryRange = "ThreeMonths" | "SixMonths" | "OneYear" | "TwoYear" | "All";
 
 export interface Settings {
+  /** "subscription" runs the user's own Claude Code; "api" uses their API key. */
+  provider?: "api" | "subscription";
   apiKey?: string;
   depth?: "quick" | "balanced" | "thorough";
   theme?: "dark" | "light" | "system";

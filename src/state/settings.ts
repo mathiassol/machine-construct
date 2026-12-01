@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { getBridge, type Settings } from "@/lib/bridge";
 
-interface SettingsState extends Required<Pick<Settings, "depth" | "theme">> {
+interface SettingsState extends Required<Pick<Settings, "depth" | "theme" | "provider">> {
   apiKey: string;
   onboarded: boolean;
   loaded: boolean;
@@ -10,6 +10,7 @@ interface SettingsState extends Required<Pick<Settings, "depth" | "theme">> {
 }
 
 export const useSettings = create<SettingsState>()((set, get) => ({
+  provider: "api",
   apiKey: "",
   depth: "balanced",
   theme: "dark",
@@ -18,6 +19,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   async load() {
     const s = await (await getBridge()).getSettings();
     set({
+      provider: s.provider ?? "api",
       apiKey: s.apiKey ?? "",
       depth: s.depth ?? "balanced",
       theme: s.theme ?? "dark",
@@ -27,7 +29,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   },
   async save(patch) {
     set(patch as Partial<SettingsState>);
-    const { apiKey, depth, theme, onboarded } = get();
-    await (await getBridge()).saveSettings({ apiKey, depth, theme, onboarded });
+    const { provider, apiKey, depth, theme, onboarded } = get();
+    await (await getBridge()).saveSettings({ provider, apiKey, depth, theme, onboarded });
   },
 }));

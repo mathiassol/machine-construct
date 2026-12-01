@@ -1,9 +1,9 @@
 import Anthropic from "@anthropic-ai/sdk";
-import { nowIso, uid } from "@/domain/buildOps";
-import type { Activity, ChatMessage } from "@/domain/types";
+import { uid } from "@/domain/buildOps";
+import type { Activity } from "@/domain/types";
 import { useBuilds } from "@/state/builds";
-import { useChat } from "@/state/chat";
 import { executeTool } from "./executor";
+import { startDisplayTurn, type TurnResult } from "./session";
 import { SYSTEM_PROMPT } from "./prompt";
 import { buildSnapshot } from "./snapshot";
 import { TOOLS } from "./tools";
@@ -24,7 +24,7 @@ export interface TurnDeps {
   signal?: AbortSignal;
 }
 
-export type TurnResult = { kind: "ok" } | { kind: "auth" | "error" | "refusal"; message: string };
+export type { TurnResult };
 
 const MAX_ITERATIONS = 24;
 export const MODEL = "claude-opus-5-5";
@@ -77,46 +77,22 @@ function sealHistory(messages: Msg[]): Msg[] {
  */
 export async function runAgentTurn(buildId: string, userText: string, deps: TurnDeps, opts: { hiddenUser?: boolean } = {}): Promise<TurnResult> {
   const store = useBuilds.getState;
-  const chat = useChat.getState();
   const build = store().builds[buildId];
   if (!build) return { kind: "error", message: "Build not found." };
-
-  const assistantId = uid("m_");
-  const userMsg: ChatMessage = { id: uid("m_"), role: "user", text: userText, createdAt: nowIso(), hidden: opts.hiddenUser };
-  const assistantMsg: ChatMessage = { id: assistantId, role: "assistant", text: "", activity: [], createdAt: nowIso() };
 
   let messages: Msg[] = [
     ...(build.conversation.api as Msg[]),
     { role: "user", content: [{ type: "text", text: buildSnapshot(build) }, { type: "text", text: userText }] },
   ];
-
-  const patchAssistant = (fn: (m: ChatMessage) => void) =>
-    store().update(buildId, (d) => {
-      const m = d.conversation.display.find((x) => x.id === assistantId);
-      if (m) fn(m as ChatMessage);
-    });
   const persistApi = () =>
     store().update(buildId, (d) => {
       d.conversation.api = messages as never;
     });
 
-  store().update(buildId, (d) => {
-    d.conversation.display.push(userMsg, assistantMsg);
-  });
-
-  const onActivity = (a: Activity) =>
-    patchAssistant((m) => {
-      const list = (m.activity ??= []);
-      const i = list.findIndex((x) => x.id === a.id);
-      if (i >= 0) list[i] = a;
-      else list.push(a);
-    });
-
+  const turn = startDisplayTurn(buildId, userText, opts);
+  const { onActivity, abort } = turn;
   const texts: string[] = [];
-  const abort = new AbortController();
   deps.signal?.addEventListener("abort", () => abort.abort());
-  chat.setStreaming(buildId, true, abort);
-  chat.setLive(buildId, { messageId: assistantId, text: "" });
 
   let result: TurnResult = { kind: "ok" };
   try {
@@ -140,7 +116,7 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
       const webActivities = new Map<string, Activity>();
       stream.on("text", (delta: string) => {
         current += delta;
-        useChat.getState().setLive(buildId, { messageId: assistantId, text: [...texts, current].filter(Boolean).join("\n\n") });
+        turn.setLive([...texts, current].filter(Boolean).join("\n\n"));
       });
       stream.on("contentBlock", (block: Anthropic.Beta.BetaContentBlock) => {
         if (block.type === "server_tool_use" && block.name === "web_search") {
@@ -167,9 +143,7 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
         .join("")
         .trim();
       if (iterText) texts.push(iterText);
-      patchAssistant((m) => {
-        m.text = texts.join("\n\n");
-      });
+      turn.setText(texts.join("\n\n"));
       persistApi();
 
       if (message.stop_reason === "refusal") {
@@ -188,10 +162,7 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
       const results: Anthropic.Beta.BetaToolResultBlockParam[] = [];
       for (const tu of toolUses) {
         if (abort.signal.aborted) break;
-        if (tu.name === "suggest_replies") {
-          const opts2 = (tu.input as { options?: unknown })?.options;
-          if (Array.isArray(opts2)) patchAssistant((m) => void (m.suggestions = opts2.filter((o) => typeof o === "string").slice(0, 4)));
-        }
+        if (tu.name === "suggest_replies") turn.setSuggestions((tu.input as { options?: unknown })?.options);
         const r = await executeTool(tu.name, tu.input, { buildId, onActivity });
         results.push({ type: "tool_result", tool_use_id: tu.id, content: r.content, ...(r.isError ? { is_error: true } : {}) });
       }
@@ -207,14 +178,7 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
   } finally {
     messages = sealHistory(messages);
     persistApi();
-    const final = result;
-    patchAssistant((m) => {
-      m.text = texts.join("\n\n");
-      if (final.kind !== "ok") m.error = { kind: final.kind, message: final.message };
-      for (const a of m.activity ?? []) if (a.status === "running") a.status = "done";
-    });
-    useChat.getState().setLive(buildId, undefined);
-    useChat.getState().setStreaming(buildId, false);
+    turn.finish(result, texts.join("\n\n"));
   }
   return result;
 }
