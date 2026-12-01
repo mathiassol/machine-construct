@@ -51,8 +51,6 @@ interface UIState {
   setPaletteOpen(open: boolean): void;
 }
 
-const FIT_CHECK_COUNT = 12;
-
 export const useUI = create<UIState>()((set, get) => ({
   sidebarCollapsed: false,
   chatOpen: true,
@@ -83,7 +81,7 @@ export const useUI = create<UIState>()((set, get) => ({
       if (!current()) return [];
       const results: SearchResult[] = items.map((i) => ({ ...i, fit: "pending", issues: [] }));
       set((s) => ({ picker: { ...s.picker, results, loading: false } }));
-      void fitCheck(slot, results.slice(0, FIT_CHECK_COUNT), current);
+      void fitCheck(slot, results, current);
       return results;
     } catch (e) {
       if (current()) set((s) => ({ picker: { ...s.picker, loading: false, error: String(e instanceof Error ? e.message : e) } }));
@@ -135,3 +133,12 @@ function patch(id: number, p: Partial<SearchResult>) {
     picker: { ...s.picker, results: s.picker.results.map((r) => (r.id === id ? { ...r, ...p } : r)) },
   }));
 }
+
+// A different build on screen: anything open belonged to the previous one.
+useBuilds.subscribe((s, prev) => {
+  if (s.activeId !== prev.activeId) {
+    useUI.setState((u) => ({ picker: { ...u.picker, open: false, focusId: null, seq: u.picker.seq + 1 }, overlayVisualId: null }));
+  }
+});
+
+export const isOnScreen = (buildId: string) => useBuilds.getState().activeId === buildId;

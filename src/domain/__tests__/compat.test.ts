@@ -116,6 +116,23 @@ describe("checkBuild", () => {
     expect(report.issues.find((i) => i.id === "missing")?.detail).toMatch(/Motherboard/);
   });
 
+  it("missing fit-critical data is reported as unverified instead of silently passing", () => {
+    const parts = full().map((p) =>
+      p.slot === "motherboard" ? custom("motherboard", { socket: "AM5" }) : p.slot === "psu" ? custom("psu", {}) : p,
+    );
+    const ids = run(parts).issues.filter((i) => i.severity === "info").map((i) => i.id);
+    expect(ids).toEqual(expect.arrayContaining(["formfactor-unknown", "memtype-unknown", "psu-unknown"]));
+  });
+
+  it("an estimate built on guessed wattage never raises a hard power error", () => {
+    // GPU and CPU with no power data: the draw is guessed, so at most a warning.
+    const parts = full().map((p) =>
+      p.slot === "gpu" ? custom("gpu", { lengthMm: 300 }) : p.slot === "cpu" ? custom("cpu", { socket: "AM5", memoryTypes: ["DDR5"], igpu: true }) : p.slot === "psu" ? custom("psu", { wattage: 300 }) : p,
+    );
+    const psu = run(parts).issues.find((i) => i.id === "psu-headroom");
+    expect(psu?.severity).toBe("warning");
+  });
+
   it("missing data never produces errors", () => {
     const parts: BuildPart[] = (["cpu", "motherboard", "memory", "gpu", "storage", "cooler", "case", "psu"] as Slot[]).map((s) => custom(s, {}));
     expect(errors(parts)).toEqual([]);

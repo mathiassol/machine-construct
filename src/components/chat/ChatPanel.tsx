@@ -1,4 +1,4 @@
-import { ArrowUp, Check, FileText, Globe, KeyRound, LineChart, Loader2, MinusCircle, PanelRightClose, PlusCircle, Presentation, Search, ShieldCheck, Sparkles, Square, StickyNote, Target, Wallet, Wrench, X } from "lucide-react";
+import { ArrowUp, Check, RotateCcw, FileText, Globe, KeyRound, LineChart, Loader2, MinusCircle, PanelRightClose, PlusCircle, Presentation, Search, ShieldCheck, Sparkles, Square, StickyNote, Target, Wallet, Wrench, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import ReactMarkdown from "react-markdown";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { draftPrompt, sendMessage } from "@/agent/run";
 import type { Activity, ActivityKind, Build, ChatMessage } from "@/domain/types";
 import { cn } from "@/lib/utils";
+import { useBuilds } from "@/state/builds";
 import { useChat } from "@/state/chat";
 import { useSettings } from "@/state/settings";
 import { useUI } from "@/state/ui";
@@ -51,7 +52,7 @@ function ActivityList({ items }: { items: Activity[] }) {
 function Markdown({ text }: { text: string }) {
   return (
     <div className="chat-md text-[13.5px] leading-relaxed" data-selectable>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer">{children}</a> }}>
+      <ReactMarkdown remarkPlugins={[remarkGfm]} components={{ a: ({ children, href }) => <a href={href} target="_blank" rel="noreferrer">{children}</a>, img: () => null }}>
         {text}
       </ReactMarkdown>
     </div>
@@ -162,7 +163,16 @@ export function ChatPanel({ build }: { build: Build }) {
         <Sparkles className={cn("size-4", streaming ? "text-trace" : "text-muted-foreground")} />
         <span className="text-[13px] font-medium">Assistant</span>
         {streaming && <span className="text-[12px] text-trace">working</span>}
-        <button onClick={() => useUI.getState().setChatOpen(false)} className="ml-auto rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Hide assistant">
+        {!streaming && messages.length > 0 && (
+          <button
+            onClick={() => useBuilds.getState().update(build.id, (d) => void (d.conversation = { api: [], display: [] }))}
+            className="ml-auto flex items-center gap-1 rounded px-1.5 py-1 text-[12px] text-muted-foreground hover:bg-accent hover:text-foreground"
+            title="Start a fresh conversation. Parts, targets and notes stay."
+          >
+            <RotateCcw className="size-3.5" /> New chat
+          </button>
+        )}
+        <button onClick={() => useUI.getState().setChatOpen(false)} className={cn(streaming || messages.length === 0 ? "ml-auto" : "", "rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground")} aria-label="Hide assistant">
           <PanelRightClose className="size-4" />
         </button>
       </div>

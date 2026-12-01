@@ -190,4 +190,57 @@ describe("runAgentTurn", () => {
     const res = await runAgentTurn(id, "hi", { client, model: "claude-opus-5-5", effort: "medium" });
     expect(res.kind).toBe("refusal");
   });
+
+  it("never stores empty or refused assistant turns, so the next turn sends valid history", async () => {
+    const id = freshBuild();
+    await runAgentTurn(id, "hi", { client: scripted([{ stop_reason: "refusal", content: [] }]), model: "m", effort: "medium" });
+    await runAgentTurn(id, "again", { client: scripted([{ stop_reason: "end_turn", content: [] }]), model: "m", effort: "medium" });
+    const api = useBuilds.getState().builds[id].conversation.api as { role: string; content: unknown[] }[];
+    expect(api.every((m) => m.role === "user" || m.content.length > 0)).toBe(true);
+    expect(api.filter((m) => m.role === "assistant")).toHaveLength(0);
+  });
+
+  it("drops a declined model's thinking and tool calls before the final fallback block", async () => {
+    const id = freshBuild();
+    const client = scripted([
+      {
+        stop_reason: "end_turn",
+        content: [
+          { type: "thinking", thinking: "", signature: "s" },
+          { type: "tool_use", id: "pre", name: "add_note", input: { text: "should not run" } },
+          { type: "fallback", from: { model: "a" }, to: { model: "b" } },
+          { type: "text", text: "Here you go.", citations: null },
+        ] as never,
+      },
+    ]);
+    await runAgentTurn(id, "hi", { client, model: "m", effort: "medium" });
+    const b = useBuilds.getState().builds[id];
+    expect(b.notes).toHaveLength(0);
+    const assistant = (b.conversation.api as { role: string; content: { type: string }[] }[]).find((m) => m.role === "assistant");
+    expect(assistant?.content.map((c) => c.type)).toEqual(["fallback", "text"]);
+  });
+});
+
+describe("assistant scoped to its own build", () => {
+  beforeEach(() => installBridge());
+
+  it("searching for a build that isn't on screen doesn't open the picker over another build", async () => {
+    const a = freshBuild();
+    const other = useBuilds.getState().create({ name: "Other", kind: "nas", useCase: "", budget: { target: 1, flexibility: "open" } });
+    useBuilds.getState().setActive(other);
+    useUI.setState((s) => ({ picker: { ...s.picker, open: false } }));
+    const r = await executeTool("search_parts", { slot: "cpu", query: "ryzen" }, ctx(a));
+    expect(r.isError).toBeFalsy();
+    expect(useUI.getState().picker.open).toBe(false);
+  });
+
+  it("switching builds closes the picker and any open visual", () => {
+    const a = freshBuild();
+    useUI.setState((s) => ({ picker: { ...s.picker, open: true }, overlayVisualId: "v_x" }));
+    const other = useBuilds.getState().create({ name: "Other", kind: "nas", useCase: "", budget: { target: 1, flexibility: "open" } });
+    useBuilds.getState().setActive(a);
+    useBuilds.getState().setActive(other);
+    expect(useUI.getState().picker.open).toBe(false);
+    expect(useUI.getState().overlayVisualId).toBeNull();
+  });
 });

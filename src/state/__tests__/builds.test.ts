@@ -45,6 +45,25 @@ describe("builds store", () => {
     expect(b.targets[0].text).toBe("32 GB DDR5");
   });
 
+  it("repairs partial build files instead of crashing", async () => {
+    const partial = {
+      id: "p1",
+      name: "Partial",
+      updatedAt: "2026-01-01T00:00:00Z",
+      conversation: {},
+      budget: {},
+      parts: [{ uid: "x", slot: "cpu", productId: 5, name: "CPU" }],
+    } as unknown as Build;
+    fakeBridge([partial]);
+    await useBuilds.getState().load();
+    const b = useBuilds.getState().builds.p1;
+    expect(b.conversation).toEqual({ api: [], display: [] });
+    expect(b.budget).toMatchObject({ target: 0, flexibility: "flexible" });
+    expect(b.parts[0]).toMatchObject({ specs: {}, quantity: 1, price: null });
+    const { checkBuild } = await import("@/domain/compat");
+    expect(() => checkBuild(b)).not.toThrow();
+  });
+
   it("loads saved builds sorted by most recently updated", async () => {
     const mk = (id: string, updatedAt: string) => ({ id, updatedAt, name: id, parts: [], schemaVersion: 1 }) as unknown as Build;
     fakeBridge([mk("old", "2026-01-01T00:00:00Z"), mk("new", "2026-06-01T00:00:00Z")]);

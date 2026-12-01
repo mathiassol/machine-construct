@@ -29,7 +29,7 @@ Download the installer for your system from the [latest release](https://github.
 | macOS 11+ (Apple Silicon and Intel) | `Machine.Construct_x.y.z_universal.dmg` |
 | Linux | `machine-construct_x.y.z_amd64.AppImage` (or `.deb`) |
 
-The installers aren't code-signed yet. On Windows, choose **More info → Run anyway**. On macOS, right-click the app and choose **Open** the first time. On Linux, `chmod +x` the AppImage and run it.
+The installers aren't code-signed yet. On Windows, choose **More info → Run anyway**. On macOS, open the app once, then go to **System Settings → Privacy & Security** and click **Open Anyway** (or run `xattr -cr "/Applications/Machine Construct.app"`). On Linux, `chmod +x` the AppImage and run it.
 
 ### Connect the assistant
 

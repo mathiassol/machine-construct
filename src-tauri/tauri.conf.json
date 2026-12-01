@@ -24,12 +24,18 @@
       }
     ],
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https://api.anthropic.com"
     }
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis", "dmg", "app", "appimage", "deb"],
+    "targets": [
+      "nsis",
+      "dmg",
+      "app",
+      "appimage",
+      "deb"
+    ],
     "category": "Utility",
     "shortDescription": "Build PCs and servers with live Norwegian prices and an AI assistant",
     "longDescription": "Machine Construct is a desktop workspace for planning PC and server builds: live Norwegian prices, compatibility checks, budgets, price forecasts and a built-in assistant.",
@@ -48,7 +54,8 @@
       }
     },
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "signingIdentity": "-"
     },
     "linux": {
       "deb": {

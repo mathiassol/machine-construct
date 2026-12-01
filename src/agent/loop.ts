@@ -44,6 +44,21 @@ function friendlyError(e: unknown): TurnResult {
   return { kind: "error", message: e instanceof Error ? e.message : "Something went wrong." };
 }
 
+const PRE_FALLBACK_DROP = new Set(["thinking", "redacted_thinking", "tool_use", "server_tool_use", "web_search_tool_result"]);
+
+/**
+ * After a server-side fallback, the declined model's thinking and tool calls before the final
+ * fallback block are not part of the conversation: keep only what follows the switch.
+ */
+export function trimFallback(content: Anthropic.Beta.BetaContentBlock[]): Anthropic.Beta.BetaContentBlock[] {
+  let last = -1;
+  content.forEach((b, i) => {
+    if ((b as { type: string }).type === "fallback") last = i;
+  });
+  if (last < 0) return content;
+  return content.filter((b, i) => i >= last || !PRE_FALLBACK_DROP.has(b.type));
+}
+
 /** Make sure history never ends with tool_use blocks that lack results. */
 function sealHistory(messages: Msg[]): Msg[] {
   const last = messages.at(-1);
@@ -140,8 +155,13 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
       });
 
       const message = await stream.finalMessage();
-      messages = [...messages, { role: "assistant", content: message.content as Anthropic.Beta.BetaContentBlockParam[] }];
-      const iterText = message.content
+      const content = trimFallback(message.content);
+      // A refused turn is dropped entirely, and an empty assistant message is never stored:
+      // either would make every later request invalid.
+      if (message.stop_reason !== "refusal" && content.length > 0) {
+        messages = [...messages, { role: "assistant", content: content as Anthropic.Beta.BetaContentBlockParam[] }];
+      }
+      const iterText = content
         .filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === "text")
         .map((b) => b.text)
         .join("")
@@ -158,7 +178,7 @@ export async function runAgentTurn(buildId: string, userText: string, deps: Turn
       }
       if (message.stop_reason === "pause_turn") continue;
 
-      const toolUses = message.content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
+      const toolUses = content.filter((b): b is Anthropic.Beta.BetaToolUseBlock => b.type === "tool_use");
       if (!toolUses.length) break;
       if (message.stop_reason === "max_tokens") {
         result = { kind: "error", message: "That answer got cut off. Try asking again." };

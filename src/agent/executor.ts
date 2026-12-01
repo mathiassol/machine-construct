@@ -9,7 +9,9 @@ import { kr, shortDate } from "@/lib/format";
 import { partFromDetail } from "@/lib/parts";
 import { loadPriceData } from "@/lib/priceData";
 import { useBuilds } from "@/state/builds";
-import { useUI } from "@/state/ui";
+import { isOnScreen, useUI } from "@/state/ui";
+import { getBridge } from "@/lib/bridge";
+import type { ProductSummary } from "@/domain/types";
 import { specLine } from "./snapshot";
 import { TOOL_INPUTS, type ToolName } from "./tools";
 import { VISUAL_SCHEMAS } from "./visualSchemas";
@@ -44,7 +46,10 @@ const handlers: { [K in ToolName]: Handler } = {
   async search_parts(input: { slot: Slot; query: string; max_price?: number; limit?: number }, ctx, act) {
     act(`Searching ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, input.query);
     const limit = input.limit ?? 8;
-    let results = await useUI.getState().openPicker(input.slot, { query: input.query, by: "assistant" });
+    // Only drive the picker when this build is on screen; otherwise search quietly.
+    let results: ProductSummary[] = isOnScreen(ctx.buildId)
+      ? await useUI.getState().openPicker(input.slot, { query: input.query, by: "assistant" })
+      : await (await getBridge()).search(input.query, SLOT_BY_ID[input.slot].categoryIds, 24);
     if (input.max_price) results = results.filter((r) => r.price != null && r.price <= input.max_price!);
     results = results.slice(0, limit);
     if (!results.length) return `No ${input.slot} results for "${input.query}". Try broader or different terms.`;
@@ -72,7 +77,7 @@ const handlers: { [K in ToolName]: Handler } = {
       throw new ToolError(`No product with id ${input.product_id}.`);
     });
     act("Checking details", d.summary.name);
-    useUI.getState().setPickerFocus(input.product_id);
+    if (isOnScreen(_ctx.buildId)) useUI.getState().setPickerFocus(input.product_id);
     const props = d.properties
       .slice(0, 45)
       .map((p) => `${p.name}: ${Array.isArray(p.value) ? p.value.join("/") : String(p.value)}${p.unit ?? ""}`)
@@ -93,7 +98,7 @@ const handlers: { [K in ToolName]: Handler } = {
     const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason });
     useBuilds.getState().addPart(ctx.buildId, part);
     const ui = useUI.getState();
-    ui.closePicker();
+    if (isOnScreen(ctx.buildId)) ui.closePicker();
     const placed = getBuild(ctx.buildId).parts.find((p) => p.productId === part.productId && p.slot === part.slot);
     if (placed) ui.flash(placed.uid);
     const b = getBuild(ctx.buildId);
@@ -206,7 +211,7 @@ const handlers: { [K in ToolName]: Handler } = {
       d.visuals.push({ id, type, title: input.title, data: parsed.data, createdAt: nowIso(), by: "assistant" });
       if (d.visuals.length > 40) d.visuals.splice(0, d.visuals.length - 40);
     });
-    useUI.getState().showVisual(id);
+    if (isOnScreen(ctx.buildId)) useUI.getState().showVisual(id);
     return `Showing "${input.title}" to the user.`;
   },
 

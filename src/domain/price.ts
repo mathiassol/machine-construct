@@ -69,12 +69,15 @@ const median = (xs: number[]) => {
 export function dailyLowest(points: HistoryPoint[], today: Date = new Date()): DailyPrice[] {
   if (!points.length) return [];
   const byDay = new Map<string, number>();
+  const todayIso = iso(today);
   for (const p of points) {
-    const d = localDay(p.date);
+    // Price changes are sometimes stamped at the next local midnight; that is today's price.
+    const raw = localDay(p.date);
+    const d = raw > todayIso ? todayIso : raw;
     byDay.set(d, Math.min(byDay.get(d) ?? Infinity, p.price));
   }
   const days = [...byDay.keys()].sort();
-  const end = iso(today) > days[days.length - 1] ? iso(today) : days[days.length - 1];
+  const end = todayIso > days[days.length - 1] ? todayIso : days[days.length - 1];
   const out: DailyPrice[] = [];
   let last = byDay.get(days[0])!;
   for (let d = days[0]; d <= end; d = addDays(d, 1)) {
@@ -193,7 +196,9 @@ export function analyzePrice(
   todayDate: Date = new Date(),
   annotations: Annotation[] = [],
 ): PriceAnalysis {
-  const today = iso(todayDate);
+  // Never forecast into days the history already covers.
+  const lastDay = series.at(-1)?.date ?? "";
+  const today = iso(todayDate) > lastDay ? iso(todayDate) : lastDay;
   const empty: PriceAnalysis = {
     current: series.at(-1)?.price ?? null,
     allTimeLow: series.length ? Math.min(...series.map((p) => p.price)) : null,

@@ -30,6 +30,19 @@ describe("dailyLowest", () => {
   });
 });
 
+describe("future-dated points", () => {
+  it("treats a point stamped after today as today's price, so history and forecast never share a date", () => {
+    const pts: HistoryPoint[] = [
+      { date: "2026-10-01T22:00:00Z", price: 1000, shop: "A" },
+      { date: "2026-11-03T23:00:00Z", price: 900, shop: "B" }, // = 4 Nov local, after TODAY (3 Nov)
+    ];
+    const s = dailyLowest(pts, TODAY);
+    expect(s.at(-1)).toEqual({ date: "2026-11-03", price: 900 });
+    const a = analyzePrice(s, [], TODAY);
+    expect(a.forecast[0].date > s.at(-1)!.date).toBe(true);
+  });
+});
+
 describe("analyzePrice", () => {
   it("detects a falling trend", () => {
     const a = analyzePrice(series(120, (i) => 12000 - i * 15), [], TODAY);

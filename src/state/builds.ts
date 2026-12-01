@@ -40,21 +40,48 @@ function scheduleSave(id: string) {
   );
 }
 
-/** Fill fields that older/partial files may lack. */
-function migrate(raw: Build): Build {
+const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === "object") as T[]) : []);
+const KINDS = ["gaming", "workstation", "server", "nas", "office", "custom"];
+const FLEX = ["strict", "flexible", "open"];
+
+/** Repair fields that older or partially written files may lack, at every level the UI reads. */
+export function migrate(raw: Build): Build {
+  const b = raw as Partial<Build> & { id: string };
+  const budget = (b.budget ?? {}) as Partial<Build["budget"]>;
+  const conv = (b.conversation ?? {}) as Partial<Build["conversation"]>;
+  const now = nowIso();
   return {
-    ...raw,
     schemaVersion: 1,
-    kind: raw.kind ?? "custom",
-    useCase: raw.useCase ?? "",
-    budget: raw.budget ?? { target: 0, flexibility: "flexible" },
-    targets: raw.targets ?? [],
-    notes: raw.notes ?? [],
-    parts: raw.parts ?? [],
-    visuals: raw.visuals ?? [],
-    conversation: raw.conversation ?? { api: [], display: [] },
-    createdAt: raw.createdAt ?? raw.updatedAt ?? nowIso(),
-    updatedAt: raw.updatedAt ?? nowIso(),
+    id: b.id,
+    name: typeof b.name === "string" && b.name ? b.name : "Untitled build",
+    kind: KINDS.includes(b.kind as string) ? (b.kind as Build["kind"]) : "custom",
+    useCase: typeof b.useCase === "string" ? b.useCase : "",
+    budget: {
+      target: typeof budget.target === "number" ? budget.target : 0,
+      max: typeof budget.max === "number" ? budget.max : undefined,
+      flexibility: FLEX.includes(budget.flexibility as string) ? (budget.flexibility as Build["budget"]["flexibility"]) : "flexible",
+      allocation: budget.allocation && typeof budget.allocation === "object" ? budget.allocation : undefined,
+    },
+    targets: arr<Build["targets"][number]>(b.targets).filter((t) => typeof t.text === "string"),
+    notes: arr<Build["notes"][number]>(b.notes).filter((n) => typeof n.text === "string"),
+    parts: arr<BuildPart>(b.parts)
+      .filter((p) => typeof p.slot === "string" && typeof p.name === "string")
+      .map((p) => ({
+        ...p,
+        uid: typeof p.uid === "string" ? p.uid : `p_${Math.random().toString(36).slice(2, 11)}`,
+        productId: typeof p.productId === "number" ? p.productId : 0,
+        image: p.image ?? null,
+        price: typeof p.price === "number" ? p.price : null,
+        shopCount: typeof p.shopCount === "number" ? p.shopCount : 0,
+        specs: p.specs && typeof p.specs === "object" ? p.specs : {},
+        quantity: typeof p.quantity === "number" && p.quantity >= 1 ? p.quantity : 1,
+        addedBy: p.addedBy === "assistant" ? "assistant" : "user",
+        addedAt: p.addedAt ?? now,
+      })),
+    visuals: arr<Build["visuals"][number]>(b.visuals).filter((v) => typeof v.type === "string"),
+    conversation: { api: Array.isArray(conv.api) ? conv.api : [], display: arr<Build["conversation"]["display"][number]>(conv.display) },
+    createdAt: b.createdAt ?? b.updatedAt ?? now,
+    updatedAt: b.updatedAt ?? now,
   };
 }
 

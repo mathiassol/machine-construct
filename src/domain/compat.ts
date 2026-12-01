@@ -79,6 +79,10 @@ function rules(build: BuildLike): Issue[] {
     }
   }
 
+  if (mb && rams.length && (!mb.specs.memoryType || rams.some((r) => !r.specs.memoryType))) {
+    push({ id: "memtype-unknown", severity: "info", title: "Memory type not verified", detail: "Memory type data is missing for the board or memory.", slots: ["memory", "motherboard"] });
+  }
+
   // Memory slots and capacity
   if (mb && rams.length) {
     const sticks = rams.reduce((a, r) => a + (r.specs.modules ?? 1) * qty(r), 0);
@@ -97,6 +101,8 @@ function rules(build: BuildLike): Issue[] {
     const sup = cs.specs.supportedFormFactors;
     if (ff && sup && !sup.includes(ff)) {
       push({ id: "formfactor", severity: "error", title: "Motherboard doesn't fit the case", detail: `${ff} board, the case supports ${sup.join(", ")}.`, slots: ["motherboard", "case"] });
+    } else if (!ff || !sup) {
+      push({ id: "formfactor-unknown", severity: "info", title: "Board size not verified", detail: "Form factor data is missing for the motherboard or case.", slots: ["motherboard", "case"] });
     }
   }
 
@@ -132,6 +138,9 @@ function rules(build: BuildLike): Issue[] {
   if (cooler && cs && cooler.specs.coolerType === "aio" && (cooler.specs.radiatorMm ?? 0) >= 280) {
     push({ id: "radiator-check", severity: "info", title: "Check radiator mounting", detail: `Make sure the case has a ${cooler.specs.radiatorMm} mm radiator mount.`, slots: ["cooler", "case"] });
   }
+  if (cooler && cpu && !cooler.specs.coolerSockets?.length) {
+    push({ id: "cooler-socket-unknown", severity: "info", title: "Cooler mounting not verified", detail: "The cooler's supported sockets aren't listed.", slots: ["cooler", "cpu"] });
+  }
   if (cpu && !cooler) {
     push({ id: "no-cooler", severity: "warning", title: "No CPU cooler", detail: "Add a cooler unless the processor ships with one in the box.", slots: ["cooler"] });
   }
@@ -140,8 +149,10 @@ function rules(build: BuildLike): Issue[] {
   const power = estimatePower(parts);
   if (psu?.specs.wattage && power.totalW > 0) {
     const ratio = psu.specs.wattage / power.totalW;
-    if (ratio < 1) {
+    if (ratio < 1 && !power.guessed) {
       push({ id: "psu-headroom", severity: "error", title: "Power supply too weak", detail: `Estimated peak draw ${power.totalW} W exceeds the ${psu.specs.wattage} W supply.`, slots: ["psu"] });
+    } else if (ratio < 1) {
+      push({ id: "psu-headroom", severity: "warning", title: "Power supply may be too weak", detail: `Rough estimate ${power.totalW} W (some parts have no power data) on a ${psu.specs.wattage} W supply.`, slots: ["psu"] });
     } else if (ratio < 1.25) {
       push({ id: "psu-headroom", severity: "warning", title: "Little power headroom", detail: `Estimated peak ${power.totalW} W on a ${psu.specs.wattage} W supply; aim for 25–40 % headroom.`, slots: ["psu"] });
     }
@@ -149,6 +160,9 @@ function rules(build: BuildLike): Issue[] {
     if (rec && psu.specs.wattage < rec) {
       push({ id: "psu-gpu-rec", severity: "warning", title: "Below the GPU maker's PSU recommendation", detail: `The graphics card recommends ${rec} W.`, slots: ["psu", "gpu"] });
     }
+  }
+  if (psu && !psu.specs.wattage) {
+    push({ id: "psu-unknown", severity: "info", title: "Power supply wattage not verified", detail: "The power supply's wattage isn't listed.", slots: ["psu"] });
   }
   if (psu && cs && /sfx/i.test(cs.specs.psuFormat ?? "") && psu.specs.psuFormat && !/sfx/i.test(psu.specs.psuFormat)) {
     push({ id: "psu-format", severity: "error", title: "Power supply doesn't fit the case", detail: `The case takes ${cs.specs.psuFormat}; this is an ${psu.specs.psuFormat} unit.`, slots: ["psu", "case"] });
