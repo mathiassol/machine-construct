@@ -3,7 +3,9 @@ import { SLOT_BY_ID } from "@/domain/categories";
 import { checkBuild, checkCandidate } from "@/domain/compat";
 import { normalizeSpecs } from "@/domain/specs";
 import { uid, nowIso } from "@/domain/buildOps";
-import type { Activity, ActivityKind, Build, NormalizedSpecs, Offer, ProductDetail, Slot, VisualType } from "@/domain/types";
+import type { Activity, ActivityKind, Build, GuideStep, NormalizedSpecs, Offer, PartLook, ProductDetail, Slot, VisualType } from "@/domain/types";
+import { defaultSetup, partsFingerprint, uncoveredParts } from "@/domain/guide";
+import { rigReport } from "@/domain/rig";
 import { getProduct } from "@/lib/bridge";
 import { kr, shortDate } from "@/lib/format";
 import { bestOffer, offerFromShop, partFromDetail, withOffer } from "@/lib/parts";
@@ -281,6 +283,60 @@ const handlers: { [K in ToolName]: Handler } = {
     return `Showing "${input.title}" to the user.`;
   },
 
+  async inspect_3d_model(_input: Record<string, never>, ctx, act) {
+    act("Measuring the 3D model");
+    return rigReport(getBuild(ctx.buildId));
+  },
+
+  async set_part_look(input: { looks: (PartLook & { product_id?: number; slot?: Slot; rgb?: string })[] }, ctx, act) {
+    const b = getBuild(ctx.buildId);
+    const done: string[] = [];
+    const missed: string[] = [];
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      for (const l of input.looks) {
+        const parts = d.parts.filter((p) => (l.product_id ? p.productId === l.product_id : l.slot ? p.slot === l.slot : false));
+        if (!parts.length) {
+          missed.push(String(l.product_id ?? l.slot ?? "?"));
+          continue;
+        }
+        const { product_id: _id, slot: _slot, rgb, ...rest } = l;
+        for (const p of parts) {
+          p.look = { ...p.look, ...rest, ...(rgb !== undefined ? { rgb: rgb === "none" ? null : rgb } : {}) };
+          done.push(p.name);
+        }
+      }
+    });
+    act("Styling the 3D parts", `${done.length} of ${b.parts.length}`);
+    return `Styled ${done.length} part(s).${missed.length ? ` Not in the build: ${missed.join(", ")}.` : ""}`;
+  },
+
+  async write_build_guide(
+    input: { title: string; summary: string; total_minutes: number; tools: string[]; steps: Omit<GuideStep, "id">[] },
+    ctx,
+    act,
+  ) {
+    const b = getBuild(ctx.buildId);
+    const setup = defaultSetup(b);
+    const steps: GuideStep[] = input.steps.map((s, i) => ({ ...s, id: `s${i + 1}` }));
+    act("Writing the build guide", `${steps.length} steps`);
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      d.guide = {
+        createdAt: nowIso(),
+        setup,
+        title: input.title,
+        summary: input.summary,
+        totalMinutes: input.total_minutes,
+        tools: input.tools,
+        steps,
+        fingerprint: partsFingerprint(b),
+        progress: { step: 0, done: [], checks: [] },
+      };
+    });
+    if (isOnScreen(ctx.buildId)) useUI.getState().setTab("guide");
+    const missing = uncoveredParts(b, steps, setup.mode);
+    return `Guide saved: ${steps.length} steps, about ${input.total_minutes} min. The user sees it now.${missing.length ? ` Note: no step installs ${missing.join(", ")}; call write_build_guide again with those steps if they belong in this build.` : ""}`;
+  },
+
   async suggest_replies() {
     // Handled by the loop (attaches chips to the message); nothing to do here.
     return "Shown.";
@@ -302,6 +358,9 @@ const ACTIVITY_KIND: Record<ToolName, ActivityKind> = {
   add_note: "note",
   show_visual: "visual",
   suggest_replies: "think",
+  inspect_3d_model: "specs",
+  set_part_look: "visual",
+  write_build_guide: "visual",
 };
 
 export async function executeTool(name: string, rawInput: unknown, ctx: ToolContext): Promise<ToolResult> {

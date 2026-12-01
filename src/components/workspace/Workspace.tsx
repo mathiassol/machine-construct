@@ -1,4 +1,5 @@
 import { MessageSquare } from "lucide-react";
+import { lazy, Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { VisualOverlay } from "@/components/visuals/VisualOverlay";
@@ -17,7 +18,10 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "budget", label: "Budget" },
   { id: "insights", label: "Insights" },
   { id: "targets", label: "Targets & notes" },
+  { id: "guide", label: "Build guide" },
 ];
+
+const GuideView = lazy(() => import("@/components/guide/GuideView"));
 
 export function Workspace({ build }: { build: Build }) {
   const tab = useUI((s) => s.tab);
@@ -25,6 +29,7 @@ export function Workspace({ build }: { build: Build }) {
   const chatOpen = useUI((s) => s.chatOpen);
   const highlights = useUI((s) => s.highlights);
   const counts: Partial<Record<Tab, number>> = { insights: build.visuals.length, targets: build.targets.length + build.notes.length };
+  const guidePending = useUI((s) => !!s.guidePending[build.id]);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -41,6 +46,7 @@ export function Workspace({ build }: { build: Build }) {
             )}
           >
             {t.label}
+            {t.id === "guide" && guidePending && <span className="size-1.5 animate-pulse rounded-full bg-trace" />}
             {!!counts[t.id] && <span className="rounded bg-raised px-1.5 text-[11px] tabular-nums text-muted-foreground">{counts[t.id]}</span>}
           </button>
         ))}
@@ -58,12 +64,20 @@ export function Workspace({ build }: { build: Build }) {
         )}
       </div>
       <div className="relative min-h-0 flex-1">
-        <div className="absolute inset-0 overflow-y-auto">
-          {tab === "parts" && <PartsSheet build={build} />}
-          {tab === "budget" && <BudgetView build={build} />}
-          {tab === "insights" && <InsightsView build={build} />}
-          {tab === "targets" && <TargetsView build={build} />}
-        </div>
+        {tab === "guide" ? (
+          <div className="absolute inset-0">
+            <Suspense fallback={<div className="trace-shimmer h-full w-full" />}>
+              <GuideView build={build} />
+            </Suspense>
+          </div>
+        ) : (
+          <div className="absolute inset-0 overflow-y-auto">
+            {tab === "parts" && <PartsSheet build={build} />}
+            {tab === "budget" && <BudgetView build={build} />}
+            {tab === "insights" && <InsightsView build={build} />}
+            {tab === "targets" && <TargetsView build={build} />}
+          </div>
+        )}
         <PartPicker build={build} />
         <VisualOverlay build={build} />
       </div>

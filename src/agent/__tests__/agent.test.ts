@@ -43,6 +43,38 @@ describe("executeTool", () => {
     installBridge();
   });
 
+  it("write_build_guide saves a guide, opens it and flags parts no step installs", async () => {
+    const id = freshBuild();
+    await executeTool("add_part", { product_id: 101, slot: "cpu", reason: "x" }, ctx(id));
+    await executeTool("add_part", { product_id: 102, slot: "gpu", reason: "x" }, ctx(id));
+    useBuilds.getState().setActive(id);
+    const r = await executeTool(
+      "write_build_guide",
+      { title: "Your build", summary: "s", total_minutes: 90, tools: ["Screwdriver"], steps: [{ title: "Unbox", action: "unbox", body: ["Open the boxes"] }, { title: "CPU", action: "install_cpu", body: ["Lift the lever"] }, { title: "Boot", action: "power_on", body: ["Press power"] }, { title: "Done", action: "bios", body: ["Check"] }] },
+      ctx(id),
+    );
+    expect(r.isError).toBeFalsy();
+    const g = useBuilds.getState().builds[id].guide!;
+    expect(g.steps.map((s) => s.id)).toEqual(["s1", "s2", "s3", "s4"]);
+    expect(useUI.getState().tab).toBe("guide");
+    expect(r.content).toMatch(/no step installs/);
+  });
+
+  it("set_part_look styles parts and accepts 'none' for RGB", async () => {
+    const id = freshBuild();
+    await executeTool("add_part", { product_id: 102, slot: "gpu", reason: "x" }, ctx(id));
+    const r = await executeTool("set_part_look", { looks: [{ slot: "gpu", color: "#ffffff", rgb: "none", fans: 3 }, { slot: "case", color: "#000000" }] }, ctx(id));
+    const look = useBuilds.getState().builds[id].parts[0].look!;
+    expect(look).toMatchObject({ color: "#ffffff", rgb: null, fans: 3 });
+    expect(r.content).toMatch(/Not in the build: case/);
+  });
+
+  it("rejects a guide step with an unknown scene action", async () => {
+    const id = freshBuild();
+    const r = await executeTool("write_build_guide", { title: "x", summary: "", total_minutes: 30, tools: [], steps: [{ title: "a", action: "dance", body: ["b"] }] }, ctx(id));
+    expect(r.isError).toBe(true);
+  });
+
   it("add_part with an unknown product is an error and leaves the build unchanged", async () => {
     const id = freshBuild();
     const r = await executeTool("add_part", { product_id: 999, slot: "cpu", reason: "x" }, ctx(id));

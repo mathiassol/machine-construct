@@ -6,7 +6,7 @@ import type { NormalizedSpecs, Offer, ProductSummary, Slot } from "@/domain/type
 import { getBridge, getProduct } from "@/lib/bridge";
 import { useBuilds } from "./builds";
 
-export type Tab = "parts" | "budget" | "insights" | "targets";
+export type Tab = "parts" | "budget" | "insights" | "targets" | "guide";
 
 export interface SearchResult extends ProductSummary {
   fit: "pending" | "ok" | "issues" | "unknown";
@@ -42,6 +42,9 @@ interface UIState {
   deleteId: string | null;
   /** Title bar the running window uses (set at startup). */
   chrome: { custom: boolean; platform: "windows" | "macos" | "linux" } | null;
+  /** Builds whose guide is being written right now. */
+  guidePending: Record<string, boolean>;
+  setGuidePending(buildId: string, on: boolean): void;
   askDelete(id: string | null): void;
   setTab(tab: Tab): void;
   toggleSidebar(): void;
@@ -68,6 +71,8 @@ export const useUI = create<UIState>()((set, get) => ({
   paletteOpen: false,
   deleteId: null,
   chrome: null,
+  guidePending: {},
+  setGuidePending: (id, on) => set((s) => ({ guidePending: { ...s.guidePending, [id]: on } })),
 
   askDelete: (deleteId) => set({ deleteId }),
   setTab: (tab) => set({ tab }),

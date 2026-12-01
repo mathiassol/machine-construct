@@ -41,6 +41,7 @@ function scheduleSave(id: string) {
 }
 
 const arr = <T,>(v: unknown): T[] => (Array.isArray(v) ? (v.filter((x) => x && typeof x === "object") as T[]) : []);
+const strs = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 const KINDS = ["gaming", "workstation", "server", "nas", "office", "custom"];
 const FLEX = ["strict", "flexible", "open"];
 
@@ -84,9 +85,31 @@ export function migrate(raw: Build): Build {
       display: arr<Build["conversation"]["display"][number]>(conv.display),
       ...(typeof conv.cli?.sessionId === "string" ? { cli: { sessionId: conv.cli.sessionId } } : {}),
     },
+    ...migrateGuide(b),
     createdAt: b.createdAt ?? b.updatedAt ?? now,
     updatedAt: b.updatedAt ?? now,
   };
+}
+
+function migrateGuide(b: Partial<Build>): Pick<Build, "guide" | "guideSetup"> {
+  const out: Pick<Build, "guide" | "guideSetup"> = {};
+  const s = b.guideSetup;
+  if (s && typeof s === "object" && typeof s.os === "string") out.guideSetup = { mode: s.mode === "upgrade" ? "upgrade" : "new", os: s.os, experience: s.experience ?? "some", extras: strs(s.extras), notes: typeof s.notes === "string" ? s.notes : "" };
+  const g = b.guide;
+  if (g && typeof g === "object" && Array.isArray(g.steps) && g.steps.length) {
+    const steps = g.steps.filter((x) => x && typeof x.title === "string" && typeof x.action === "string" && Array.isArray(x.body));
+    if (steps.length) {
+      const pr = (g.progress ?? {}) as Partial<NonNullable<Build["guide"]>["progress"]>;
+      out.guide = {
+        ...g,
+        setup: g.setup ?? out.guideSetup ?? { mode: "new", os: "later", experience: "some", extras: [], notes: "" },
+        tools: strs(g.tools),
+        steps,
+        progress: { step: Math.min(typeof pr.step === "number" ? pr.step : 0, steps.length - 1), done: strs(pr.done), checks: strs(pr.checks) },
+      };
+    }
+  }
+  return out;
 }
 
 const sortOrder = (builds: Record<string, Build>) =>

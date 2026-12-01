@@ -1,4 +1,4 @@
-import { LayoutGrid, MessageSquare, Plus, Settings, Trash2 } from "lucide-react";
+import { Hammer, LayoutGrid, MessageSquare, Plus, Settings, Trash2 } from "lucide-react";
 import { KindIcon } from "@/components/common/KindIcon";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandShortcut } from "@/components/ui/command";
 import { SLOTS } from "@/domain/categories";
@@ -29,6 +29,11 @@ export function CommandPalette() {
           {activeId && (
             <CommandItem onSelect={() => run(() => { ui.setChatOpen(true); setTimeout(() => document.getElementById("chat-composer")?.focus(), 30); })}>
               <MessageSquare /> Ask the assistant <CommandShortcut>Ctrl /</CommandShortcut>
+            </CommandItem>
+          )}
+          {activeId && (
+            <CommandItem onSelect={() => run(() => ui.setTab("guide"))}>
+              <Hammer /> Open the build guide
             </CommandItem>
           )}
           {activeId && (

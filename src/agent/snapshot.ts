@@ -73,6 +73,11 @@ export function buildSnapshot(build: Build, now: Date = new Date()): string {
       : `${p.price != null ? kr(partTotal(p)) : "no price"}${p.bestShop ? ` at ${p.bestShop}${p.shopChosen ? " (chosen shop)" : ""}` : ""}${p.inStock === false ? " (not in stock)" : ""}`;
     lines.push(`  - ${SLOT_BY_ID[p.slot].short}: ${p.name} (${id})${q} — ${price} — ${specLine(p.specs) || "specs unknown"}`);
   }
+  if (build.guide) {
+    const g = build.guide;
+    const cur = g.steps[g.progress.step];
+    lines.push(`build guide: ${g.steps.length} steps (${g.setup.os}); the user is on step ${g.progress.step + 1}${cur ? ` "${cur.title}"` : ""}, ${g.progress.done.length} done`);
+  }
   lines.push(`power: ~${report.powerW} W estimated peak${report.psuW ? ` on a ${report.psuW} W PSU` : ""}`);
   lines.push(`compatibility: ${report.status}`);
   for (const i of report.issues) lines.push(`  [${i.severity}] ${i.title} — ${i.detail}`);

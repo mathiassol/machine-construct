@@ -275,6 +275,7 @@ export function ChatPanel({ build }: { build: Build }) {
               <textarea
                 id="chat-composer"
                 ref={inputRef}
+                data-chat-input
                 rows={1}
                 value={draft}
                 onChange={(e) => setDraft(build.id, e.target.value)}

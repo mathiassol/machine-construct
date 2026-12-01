@@ -1,6 +1,9 @@
 import type Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
+import { GUIDE_ACTIONS } from "@/domain/types";
 import { VISUAL_TYPES } from "./visualSchemas";
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "hex colour like #1a1b1f");
 
 const slot = z.enum(["cpu", "motherboard", "memory", "gpu", "storage", "cooler", "case", "psu", "fans", "network", "other"]);
 const productId = z.number().int().positive();
@@ -40,6 +43,10 @@ const specKeys = z
     ecc: z.boolean(),
     registered: z.boolean(),
     driveForm: z.enum(["m2", "2.5", "3.5"]),
+    slotsWide: z.number().min(1).max(5),
+    caseHeightMm: z.number().min(150).max(800),
+    caseWidthMm: z.number().min(80).max(400),
+    caseDepthMm: z.number().min(150).max(800),
   })
   .partial()
   .strict();
@@ -122,6 +129,45 @@ export const TOOL_INPUTS = {
   suggest_replies: z.object({
     options: z.array(z.string().min(1).max(60)).min(1).max(4),
   }),
+  inspect_3d_model: z.object({}),
+  set_part_look: z.object({
+    looks: z
+      .array(
+        z.object({
+          product_id: productId.optional().describe("Part to style (or use slot)"),
+          slot: slot.optional(),
+          color: hexColor.optional().describe("Main body colour: case, GPU shroud, RAM heatspreader, motherboard PCB, cooler fins"),
+          accent: hexColor.optional().describe("Secondary colour: trim, heatsinks, backplate, front panel, fan frames"),
+          rgb: z.union([hexColor, z.literal("none")]).optional().describe("RGB lighting colour, or 'none'"),
+          finish: z.enum(["matte", "satin", "metal", "glossy"]).optional(),
+          fans: z.number().int().min(0).max(4).optional().describe("Fans on a graphics card or cooler"),
+          panel: z.enum(["glass", "mesh", "solid"]).optional().describe("Case side panel"),
+        }),
+      )
+      .min(1)
+      .max(20),
+  }),
+  write_build_guide: z.object({
+    title: z.string().min(3).max(80),
+    summary: z.string().max(400).describe("Two sentences: what we're building and the order of work"),
+    total_minutes: z.number().int().min(10).max(1440),
+    tools: z.array(z.string().max(80)).max(12).describe("What to have ready, e.g. 'Phillips #2 screwdriver', 'Install USB (8 GB+)'"),
+    steps: z
+      .array(
+        z.object({
+          title: z.string().min(2).max(70),
+          action: z.enum(GUIDE_ACTIONS).describe("What the 3D scene shows for this step"),
+          target: slot.optional().describe("Which part the action is about, when it isn't obvious (unbox, install_part, remove_part)"),
+          minutes: z.number().int().min(1).max(240).optional(),
+          body: z.array(z.string().min(2).max(320)).min(1).max(8).describe("Instructions, one action per item, in order"),
+          tips: z.array(z.string().max(260)).max(4).optional(),
+          warnings: z.array(z.string().max(260)).max(3).optional(),
+          checks: z.array(z.string().max(110)).max(6).optional().describe("Things the user ticks off before moving on"),
+        }),
+      )
+      .min(4)
+      .max(40),
+  }),
 } as const;
 
 export type ToolName = keyof typeof TOOL_INPUTS;
@@ -135,6 +181,16 @@ const DESCRIPTIONS: Record<ToolName, string> = {
     "Put a product into the build (replaces the existing part in single slots like cpu/motherboard/case/psu/cooler; adds alongside in memory/gpu/storage/fans/network). The slot glows for the user.",
   add_parts:
     "Put several products into the build in one call (same rules as add_part, applied in order). Prefer this when committing more than one pick — it is much faster than separate add_part calls.",
+  inspect_3d_model:
+    "Check the 3D model used in the build guide: case, board and part dimensions it uses, clearances, which values are assumed, and how many parts have a look set.",
+  set_part_look:
+    "Style parts in the 3D build guide so they look like the real products (colours, RGB, fan count, case panel). Use your knowledge of each product's actual appearance.",
+  write_build_guide: `Save the step-by-step build guide and open it for the user. Scene actions:
+- overview, unbox (target = one part, or all), prep_case (case out, side panel off)
+- install_cpu, install_memory, install_m2, install_cooler (usually on the motherboard before it goes in the case)
+- install_motherboard, install_psu, install_gpu, install_storage (2.5"/3.5" drives), install_fans, install_part (target slot), connect_cables, close_case
+- power_on (first boot to the POST screen), bios, install_os, drivers, finish (fully built and running)
+- upgrades: power_down, open_case, remove_part (target = slot being replaced)`,
   set_part_shop:
     "Switch which shop a part in the build is bought from (price, stock and link follow that shop's offer). Use when another shop is the better buy despite a higher price: in stock vs not, one-shop order, the user's preferred or trusted shop, better return terms. 'cheapest' resets to the lowest offer.",
   remove_part: "Remove a part from the build.",

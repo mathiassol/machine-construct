@@ -105,6 +105,9 @@ export interface NormalizedSpecs {
   bays35?: number;
   bays25?: number;
   caseType?: string;
+  caseHeightMm?: number;
+  caseWidthMm?: number;
+  caseDepthMm?: number;
   // cooler
   coolerType?: "air" | "aio";
   coolerSockets?: string[];
@@ -147,6 +150,82 @@ export interface BuildPart {
   owned?: boolean;
   /** Detected name when no catalog product matched (productId is then 0). */
   detectedName?: string;
+  /** How the part looks in the 3D build guide (set by the assistant from the real product). */
+  look?: PartLook;
+}
+
+export interface PartLook {
+  /** Main body colour (case, shroud, heatspreader, PCB for motherboards). */
+  color?: string;
+  /** Secondary colour (trim, heatsinks, backplate, front panel). */
+  accent?: string;
+  /** RGB lighting colour, or null for none. */
+  rgb?: string | null;
+  finish?: "matte" | "satin" | "metal" | "glossy";
+  /** Fan count on GPUs and coolers. */
+  fans?: number;
+  /** Case side/front panel style. */
+  panel?: "glass" | "mesh" | "solid";
+}
+
+export const GUIDE_ACTIONS = [
+  "overview",
+  "unbox",
+  "prep_case",
+  "install_cpu",
+  "install_memory",
+  "install_m2",
+  "install_cooler",
+  "install_motherboard",
+  "install_psu",
+  "install_gpu",
+  "install_storage",
+  "install_fans",
+  "install_part",
+  "connect_cables",
+  "close_case",
+  "power_on",
+  "bios",
+  "install_os",
+  "drivers",
+  "finish",
+  "power_down",
+  "open_case",
+  "remove_part",
+] as const;
+export type GuideAction = (typeof GUIDE_ACTIONS)[number];
+
+export interface GuideStep {
+  id: string;
+  title: string;
+  action: GuideAction;
+  target?: Slot;
+  minutes?: number;
+  body: string[];
+  tips?: string[];
+  warnings?: string[];
+  checks?: string[];
+}
+
+export interface GuideSetup {
+  mode: "new" | "upgrade";
+  os: string;
+  experience: "first" | "some" | "pro";
+  extras: string[];
+  notes: string;
+}
+
+export interface BuildGuide {
+  createdAt: string;
+  setup: GuideSetup;
+  title: string;
+  summary: string;
+  totalMinutes: number;
+  tools: string[];
+  steps: GuideStep[];
+  /** Parts the guide was written for; differs when parts change afterwards. */
+  fingerprint: string;
+  progress: { step: number; done: string[]; checks: string[] };
 }
 
 export interface TargetSpec {
@@ -249,6 +328,10 @@ export interface Build {
   parts: BuildPart[];
   visuals: Visual[];
   conversation: Conversation;
+  /** Step-by-step assembly guide with the user's progress. */
+  guide?: BuildGuide;
+  /** Last choices in the guide setup (kept between generations). */
+  guideSetup?: GuideSetup;
   createdAt: string;
   updatedAt: string;
 }

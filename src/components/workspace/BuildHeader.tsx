@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, ClipboardCopy, MoreHorizontal, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, ClipboardCopy, Hammer, MoreHorizontal, XCircle } from "lucide-react";
 import { BuildDropdownItems } from "@/components/common/BuildActions";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
@@ -59,6 +59,7 @@ export function BuildHeader({ build }: { build: Build }) {
   const pill = PILL[report.status];
   const pct = b.target ? (b.total / b.target) * 100 : 0;
   const shown = report.issues.filter((i) => i.severity !== "info" || i.id === "missing");
+  const readyToBuild = report.status === "ok" || report.status === "warning";
 
   return (
     <header className="flex h-16 shrink-0 items-center gap-4 px-6">
@@ -78,6 +79,19 @@ export function BuildHeader({ build }: { build: Build }) {
           {b.max && b.max > b.target && <div className="absolute inset-y-0 w-px bg-muted-foreground/60" style={{ left: `${Math.min(100, (b.target / b.max) * 100)}%` }} />}
         </div>
       </button>
+
+      {build.parts.length > 0 && (
+        <button
+          onClick={() => useUI.getState().setTab("guide")}
+          className={cn(
+            "flex h-8 shrink-0 items-center gap-1.5 rounded-md border px-2.5 text-[13px] transition-colors hover:bg-accent",
+            readyToBuild && !build.guide && "border-trace/50 text-trace",
+          )}
+        >
+          <Hammer className="size-4" />
+          {build.guide ? "Guide" : "Build guide"}
+        </button>
+      )}
 
       <Tooltip>
         <TooltipTrigger asChild>
