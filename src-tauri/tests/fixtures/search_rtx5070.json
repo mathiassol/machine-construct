@@ -1,0 +1,147 @@
+{
+ "data": {
+  "newSearch": {
+   "results": {
+    "products": {
+     "nodes": [
+      {
+       "id": 14365078,
+       "name": "Gigabyte GeForce RTX 5070 WINDFORCE OC SFF 12GB",
+       "category": {
+        "path": [
+         {
+          "id": "328",
+          "name": "Datamaskiner & tilbehør"
+         },
+         {
+          "id": "1243",
+          "name": "Datakomponenter"
+         },
+         {
+          "id": "350",
+          "name": "Skjermkort (GPU)"
+         }
+        ]
+       },
+       "priceSummary": {
+        "regular": 10490,
+        "count": 6
+       },
+       "media": {
+        "first": "https://cdn.pji.nu/product/standard/800/14365078.jpg?height=280&width=280"
+       }
+      },
+      {
+       "id": 14365215,
+       "name": "MSI GeForce RTX 5070 VENTUS 2X OC 12GB",
+       "category": {
+        "path": [
+         {
+          "id": "328",
+          "name": "Datamaskiner & tilbehør"
+         },
+         {
+          "id": "1243",
+          "name": "Datakomponenter"
+         },
+         {
+          "id": "350",
+          "name": "Skjermkort (GPU)"
+         }
+        ]
+       },
+       "priceSummary": {
+        "regular": 9990,
+        "count": 4
+       },
+       "media": {
+        "first": "https://cdn.pji.nu/product/standard/800/14365215.jpg?height=280&width=280"
+       }
+      },
+      {
+       "id": 14639737,
+       "name": "Asus GeForce RTX 5070 DUAL OC 12GB",
+       "category": {
+        "path": [
+         {
+          "id": "328",
+          "name": "Datamaskiner & tilbehør"
+         },
+         {
+          "id": "1243",
+          "name": "Datakomponenter"
+         },
+         {
+          "id": "350",
+          "name": "Skjermkort (GPU)"
+         }
+        ]
+       },
+       "priceSummary": {
+        "regular": 10490,
+        "count": 6
+       },
+       "media": {
+        "first": "https://cdn.pji.nu/product/standard/800/14639737.jpg?height=280&width=280"
+       }
+      },
+      {
+       "id": 14365077,
+       "name": "Gigabyte GeForce RTX 5070 Ti WINDFORCE OC SFF 16GB",
+       "category": {
+        "path": [
+         {
+          "id": "328",
+          "name": "Datamaskiner & tilbehør"
+         },
+         {
+          "id": "1243",
+          "name": "Datakomponenter"
+         },
+         {
+          "id": "350",
+          "name": "Skjermkort (GPU)"
+         }
+        ]
+       },
+       "priceSummary": {
+        "regular": 16490,
+        "count": 6
+       },
+       "media": {
+        "first": "https://cdn.pji.nu/product/standard/800/14365077.jpg?height=280&width=280"
+       }
+      },
+      {
+       "id": 14365093,
+       "name": "Asus GeForce RTX 5070 Ti Prime OC 16GB",
+       "category": {
+        "path": [
+         {
+          "id": "328",
+          "name": "Datamaskiner & tilbehør"
+         },
+         {
+          "id": "1243",
+          "name": "Datakomponenter"
+         },
+         {
+          "id": "350",
+          "name": "Skjermkort (GPU)"
+         }
+        ]
+       },
+       "priceSummary": {
+        "regular": 17490,
+        "count": 6
+       },
+       "media": {
+        "first": "https://cdn.pji.nu/product/standard/800/14365093.jpg?height=280&width=280"
+       }
+      }
+     ]
+    }
+   }
+  }
+ }
+}

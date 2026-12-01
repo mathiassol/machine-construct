@@ -1,0 +1,355 @@
+{
+ "data": {
+  "product": {
+   "historyV2": {
+    "historyItems": [
+     {
+      "date": "2025-11-30T23:00:00Z",
+      "price": 5989,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2025-12-01T23:00:00Z",
+      "price": 6939,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2025-12-02T23:00:00Z",
+      "price": 7265,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2025-12-08T23:00:00Z",
+      "price": 7265,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2025-12-09T23:00:00Z",
+      "price": 7272,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2025-12-11T23:00:00Z",
+      "price": 7272,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2025-12-12T23:00:00Z",
+      "price": 7290,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2025-12-13T23:00:00Z",
+      "price": 7272,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2025-12-14T23:00:00Z",
+      "price": 7265,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2025-12-15T23:00:00Z",
+      "price": 7265,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2025-12-16T23:00:00Z",
+      "price": 7290,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2025-12-25T23:00:00Z",
+      "price": 7265,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2025-12-26T23:00:00Z",
+      "price": 7265,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2025-12-27T23:00:00Z",
+      "price": 5895,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-01-06T23:00:00Z",
+      "price": 7290,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-01-08T23:00:00Z",
+      "price": 5895,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-01-09T23:00:00Z",
+      "price": 7290,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-01-12T23:00:00Z",
+      "price": 7299,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-01-14T23:00:00Z",
+      "price": 7299,
+      "shopName": "NetOnNet"
+     },
+     {
+      "date": "2026-01-15T23:00:00Z",
+      "price": 7836,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-01-16T23:00:00Z",
+      "price": 7835,
+      "shopName": "Multicom"
+     },
+     {
+      "date": "2026-01-18T23:00:00Z",
+      "price": 5895,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-01-19T23:00:00Z",
+      "price": 7990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-01-20T23:00:00Z",
+      "price": 7836,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-01-21T23:00:00Z",
+      "price": 7990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-01-28T23:00:00Z",
+      "price": 5895,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-01-29T23:00:00Z",
+      "price": 7990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-02-12T23:00:00Z",
+      "price": 7989,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-03-09T23:00:00Z",
+      "price": 7777,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-03-12T23:00:00Z",
+      "price": 7727,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-03-15T23:00:00Z",
+      "price": 7675,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-03-16T23:00:00Z",
+      "price": 7675,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2026-03-17T23:00:00Z",
+      "price": 7726,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2026-03-20T23:00:00Z",
+      "price": 7778,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-03-23T23:00:00Z",
+      "price": 7751,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-03-30T22:00:00Z",
+      "price": 7778,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-03-31T22:00:00Z",
+      "price": 6490,
+      "shopName": "NetOnNet"
+     },
+     {
+      "date": "2026-04-01T22:00:00Z",
+      "price": 7778,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-04-02T22:00:00Z",
+      "price": 7419,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-04-06T22:00:00Z",
+      "price": 6490,
+      "shopName": "NetOnNet"
+     },
+     {
+      "date": "2026-04-07T22:00:00Z",
+      "price": 7089,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-04-22T22:00:00Z",
+      "price": 6990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-05-21T22:00:00Z",
+      "price": 6789,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-05-31T22:00:00Z",
+      "price": 6590,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-06-30T22:00:00Z",
+      "price": 6990,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-07-01T22:00:00Z",
+      "price": 6990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-07-09T22:00:00Z",
+      "price": 6789,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-07-19T22:00:00Z",
+      "price": 6990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-07-20T22:00:00Z",
+      "price": 6990,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-07-21T22:00:00Z",
+      "price": 7751,
+      "shopName": "CS MEGASTORE"
+     },
+     {
+      "date": "2026-07-24T22:00:00Z",
+      "price": 7751,
+      "shopName": "CDON"
+     },
+     {
+      "date": "2026-07-25T22:00:00Z",
+      "price": 7778,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-07-28T22:00:00Z",
+      "price": 7899,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-08-09T22:00:00Z",
+      "price": 7990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-08-16T22:00:00Z",
+      "price": 7990,
+      "shopName": "NetOnNet"
+     },
+     {
+      "date": "2026-08-17T22:00:00Z",
+      "price": 8489,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-08-30T22:00:00Z",
+      "price": 7990,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-08-31T22:00:00Z",
+      "price": 6690,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-09-02T22:00:00Z",
+      "price": 7890,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-10-05T22:00:00Z",
+      "price": 9498,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-10-27T23:00:00Z",
+      "price": 9790,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-11-10T23:00:00Z",
+      "price": 9498,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-11-12T23:00:00Z",
+      "price": 9190,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-11-15T23:00:00Z",
+      "price": 9498,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-11-16T23:00:00Z",
+      "price": 10199,
+      "shopName": "Komplett"
+     },
+     {
+      "date": "2026-11-17T23:00:00Z",
+      "price": 10438,
+      "shopName": "Multicom"
+     },
+     {
+      "date": "2026-11-18T23:00:00Z",
+      "price": 10490,
+      "shopName": "Proshop.no"
+     },
+     {
+      "date": "2026-11-22T23:00:00Z",
+      "price": 9190,
+      "shopName": "Elkjøp"
+     },
+     {
+      "date": "2026-11-30T23:00:00Z",
+      "price": 10490,
+      "shopName": "Proshop.no"
+     }
+    ]
+   }
+  }
+ }
+}

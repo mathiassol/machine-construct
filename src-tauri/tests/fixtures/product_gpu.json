@@ -1,0 +1,505 @@
+{
+ "data": {
+  "product": {
+   "id": 14365078,
+   "name": "Gigabyte GeForce RTX 5070 WINDFORCE OC SFF 12GB",
+   "category": {
+    "path": [
+     {
+      "id": "328",
+      "name": "Datamaskiner & tilbehør"
+     },
+     {
+      "id": "1243",
+      "name": "Datakomponenter"
+     },
+     {
+      "id": "350",
+      "name": "Skjermkort (GPU)"
+     }
+    ]
+   },
+   "priceSummary": {
+    "regular": 10490,
+    "count": 6
+   },
+   "media": {
+    "first": "https://pricespy-75b8.kxcdn.com/product/standard/280/14365078.jpg"
+   },
+   "properties": {
+    "nodes": [
+     {
+      "id": "34",
+      "type": "integer",
+      "name": "Antall HDMI-utganger",
+      "unit": "stk",
+      "number": 1
+     },
+     {
+      "id": "531",
+      "type": "string",
+      "name": "Minnetype",
+      "unit": null,
+      "value": "GDDR7"
+     },
+     {
+      "id": "538",
+      "type": "decimal",
+      "name": "Prosessorhastighet",
+      "unit": "MHz",
+      "number": 2160
+     },
+     {
+      "id": "539",
+      "type": "decimal",
+      "name": "Minnehastighet (Effektiv frekvens)",
+      "unit": "MHz",
+      "number": 28000
+     },
+     {
+      "id": "544",
+      "type": "string",
+      "name": "Maks oppløsning",
+      "unit": null,
+      "value": "7680x4320 (8K Ultra HD)"
+     },
+     {
+      "id": "546",
+      "type": "integer",
+      "name": "Maksimalt antall skjermer som støttes",
+      "unit": "stk",
+      "number": 4
+     },
+     {
+      "id": "550",
+      "type": "string",
+      "name": "Minnegrensesnitt",
+      "unit": null,
+      "value": "192"
+     },
+     {
+      "id": "551",
+      "type": "string",
+      "name": "DirectX",
+      "unit": null,
+      "value": "12 Ultimate"
+     },
+     {
+      "id": "556",
+      "type": "decimal",
+      "name": "Minnebåndbredde",
+      "unit": "GB/s",
+      "number": 28
+     },
+     {
+      "id": "2292",
+      "type": "integer",
+      "name": "Unified shaders",
+      "unit": null,
+      "number": null
+     },
+     {
+      "id": "2584",
+      "type": "string",
+      "name": "HDMI-versjon",
+      "unit": null,
+      "value": "2.1b"
+     },
+     {
+      "id": "3392",
+      "type": "boolean",
+      "name": "Lav profil",
+      "unit": null,
+      "boolean": null
+     },
+     {
+      "id": "3666",
+      "type": "list",
+      "name": "Funksjoner",
+      "unit": null,
+      "values": []
+     },
+     {
+      "id": "3736",
+      "type": "boolean",
+      "name": "Fabrikkoverklokket",
+      "unit": null,
+      "boolean": true
+     },
+     {
+      "id": "3938",
+      "type": "boolean",
+      "name": "HDMI",
+      "unit": null,
+      "boolean": true
+     },
+     {
+      "id": "4104",
+      "type": "string",
+      "name": "Kjøling",
+      "unit": null,
+      "value": "Luftkjøling"
+     },
+     {
+      "id": "4162",
+      "type": "string",
+      "name": "PCI Express-kanaler",
+      "unit": null,
+      "value": "x16"
+     },
+     {
+      "id": "4924",
+      "type": "list",
+      "name": "Farge",
+      "unit": null,
+      "values": [
+       "Sort"
+      ]
+     },
+     {
+      "id": "5465",
+      "type": "integer",
+      "name": "Antall DisplayPort-utganger",
+      "unit": "stk",
+      "number": 3
+     },
+     {
+      "id": "6120",
+      "type": "list",
+      "name": "Multi-GPU-teknologi",
+      "unit": null,
+      "values": []
+     },
+     {
+      "id": "6716",
+      "type": "string",
+      "name": "Minnekapasitet",
+      "unit": null,
+      "value": "12GB"
+     },
+     {
+      "id": "7152",
+      "type": "decimal",
+      "name": "Lengde",
+      "unit": "mm",
+      "number": 282
+     },
+     {
+      "id": "7934",
+      "type": "string",
+      "name": "PCI Express-versjon",
+      "unit": null,
+      "value": "PCI-E 5.0"
+     },
+     {
+      "id": "8340",
+      "type": "decimal",
+      "name": "Antall slots",
+      "unit": "stk",
+      "number": 2
+     },
+     {
+      "id": "8411",
+      "type": "boolean",
+      "name": "DisplayPort",
+      "unit": null,
+      "boolean": true
+     },
+     {
+      "id": "8412",
+      "type": "string",
+      "name": "DisplayPort-versjon",
+      "unit": null,
+      "value": "2.1a"
+     },
+     {
+      "id": "8949",
+      "type": "string",
+      "name": "Type HDMI-kontakt",
+      "unit": null,
+      "value": null
+     },
+     {
+      "id": "8950",
+      "type": "string",
+      "name": "Type DisplayPort-kontakt",
+      "unit": null,
+      "value": null
+     },
+     {
+      "id": "11801",
+      "type": "boolean",
+      "name": "Boost-modus",
+      "unit": null,
+      "boolean": null
+     },
+     {
+      "id": "11802",
+      "type": "decimal",
+      "name": "Prosessorhastighet (Boost)",
+      "unit": "MHz",
+      "number": null
+     },
+     {
+      "id": "22714",
+      "type": "list",
+      "name": "Øvrige tilkoblinger",
+      "unit": null,
+      "values": []
+     },
+     {
+      "id": "27094",
+      "type": "integer",
+      "name": "Antall vifter",
+      "unit": "stk",
+      "number": null
+     },
+     {
+      "id": "27095",
+      "type": "boolean",
+      "name": "Halvpassiv (passiv ved lav effektivitet)",
+      "unit": null,
+      "boolean": null
+     },
+     {
+      "id": "60777",
+      "type": "string",
+      "name": "Vulkan",
+      "unit": null,
+      "value": null
+     },
+     {
+      "id": "102330",
+      "type": "list",
+      "name": "Type synkronisering",
+      "unit": null,
+      "values": [
+       "Nvidia G-SYNC"
+      ]
+     },
+     {
+      "id": "103551",
+      "type": "string",
+      "name": "Produsent av brikkesett",
+      "unit": null,
+      "value": "NVIDIA GeForce"
+     },
+     {
+      "id": "105939",
+      "type": "list",
+      "name": "Nøkkelord",
+      "unit": null,
+      "values": []
+     },
+     {
+      "id": "114854",
+      "type": "string",
+      "name": "Grafikprocessor",
+      "unit": null,
+      "value": "NVIDIA GeForce RTX 5070"
+     },
+     {
+      "id": "116349",
+      "type": "integer",
+      "name": "Påkrevd strømforsyning",
+      "unit": "W",
+      "number": 650
+     },
+     {
+      "id": "118029",
+      "type": "decimal",
+      "name": "CUDA-kjerner",
+      "unit": null,
+      "number": null
+     },
+     {
+      "id": "118115",
+      "type": "decimal",
+      "name": "Minnehastighet",
+      "unit": "Gbit/s",
+      "number": null
+     },
+     {
+      "id": "118120",
+      "type": "decimal",
+      "name": "Beregningsenheter",
+      "unit": null,
+      "number": null
+     },
+     {
+      "id": "118123",
+      "type": "decimal",
+      "name": "Xe-kjerner",
+      "unit": null,
+      "number": null
+     },
+     {
+      "id": "118124",
+      "type": "string",
+      "name": "OpenCL",
+      "unit": null,
+      "value": null
+     },
+     {
+      "id": "119704",
+      "type": "list",
+      "name": "Optimalisert for",
+      "unit": null,
+      "values": [
+       "Gaming",
+       "AI og maskinlæring"
+      ]
+     },
+     {
+      "id": "Generelt",
+      "type": null,
+      "name": "Generelt",
+      "unit": null
+     },
+     {
+      "id": "Tilkoblinger",
+      "type": null,
+      "name": "Tilkoblinger",
+      "unit": null
+     },
+     {
+      "id": "Bildeegenskaper",
+      "type": null,
+      "name": "Bildeegenskaper",
+      "unit": null
+     },
+     {
+      "id": "Design",
+      "type": null,
+      "name": "Design",
+      "unit": null
+     },
+     {
+      "id": "Størrelse",
+      "type": null,
+      "name": "Størrelse",
+      "unit": null
+     },
+     {
+      "id": "Funksjoner",
+      "type": null,
+      "name": "Funksjoner",
+      "unit": null
+     },
+     {
+      "id": "Kompatibilitet",
+      "type": null,
+      "name": "Kompatibilitet",
+      "unit": null
+     },
+     {
+      "id": "Minne",
+      "type": null,
+      "name": "Minne",
+      "unit": null
+     },
+     {
+      "id": "Prosessorer",
+      "type": null,
+      "name": "Prosessorer",
+      "unit": null
+     },
+     {
+      "id": "Strømforsyning",
+      "type": null,
+      "name": "Strømforsyning",
+      "unit": null
+     },
+     {
+      "id": "Annet",
+      "type": null,
+      "name": "Annet",
+      "unit": null
+     }
+    ]
+   },
+   "prices": {
+    "nodes": [
+     {
+      "externalUri": "https://www.prisjakt.no/go-to-shop/16091/offer/3331078?client_id=1331",
+      "price": {
+       "inclShipping": 10490,
+       "exclShipping": 10490
+      },
+      "stock": {
+       "status": "incoming"
+      },
+      "store": {
+       "name": "Proshop.no"
+      }
+     },
+     {
+      "externalUri": "https://www.prisjakt.no/go-to-shop/324/offer/900452?client_id=1331",
+      "price": {
+       "inclShipping": 10990,
+       "exclShipping": 10990
+      },
+      "stock": {
+       "status": "incoming"
+      },
+      "store": {
+       "name": "Elkjøp"
+      }
+     },
+     {
+      "externalUri": "https://www.prisjakt.no/go-to-shop/10626/offer/1054559?client_id=1331",
+      "price": {
+       "inclShipping": 11990,
+       "exclShipping": 11990
+      },
+      "stock": {
+       "status": "unknown"
+      },
+      "store": {
+       "name": "NetOnNet"
+      }
+     },
+     {
+      "externalUri": "https://www.prisjakt.no/go-to-shop/10982/offer/1005764404?client_id=1331",
+      "price": {
+       "inclShipping": 12889,
+       "exclShipping": 12800
+      },
+      "stock": {
+       "status": "in_stock"
+      },
+      "store": {
+       "name": "Multicom"
+      }
+     },
+     {
+      "externalUri": "https://www.prisjakt.no/go-to-shop/35222/offer/24250419?client_id=1331",
+      "price": {
+       "inclShipping": 13087,
+       "exclShipping": 13087
+      },
+      "stock": {
+       "status": "in_stock"
+      },
+      "store": {
+       "name": "CS MEGASTORE"
+      }
+     },
+     {
+      "externalUri": "",
+      "price": {
+       "inclShipping": null,
+       "exclShipping": 13087
+      },
+      "stock": {
+       "status": "in_stock"
+      },
+      "store": {
+       "name": "CDON"
+      }
+     }
+    ]
+   }
+  }
+ }
+}

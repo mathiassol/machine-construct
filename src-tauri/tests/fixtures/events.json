@@ -1,0 +1,246 @@
+{
+ "data": {
+  "importantDates": [
+   {
+    "startDate": "2018-11-11",
+    "endDate": "2018-11-11",
+    "name": "Singles Day"
+   },
+   {
+    "startDate": "2018-11-19",
+    "endDate": "2018-11-26",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2018-11-23",
+    "endDate": "2018-11-23",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2018-11-26",
+    "endDate": "2018-11-26",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2018-12-25",
+    "endDate": "2018-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2019-01-01",
+    "endDate": "2019-01-14",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2019-04-26",
+    "endDate": "2019-04-26",
+    "name": "Green Friday 2019"
+   },
+   {
+    "startDate": "2019-04-26",
+    "endDate": "2019-04-28",
+    "name": "Green Friday Weekend 2019"
+   },
+   {
+    "startDate": "2019-11-11",
+    "endDate": "2019-11-11",
+    "name": "Singles Day"
+   },
+   {
+    "startDate": "2019-11-25",
+    "endDate": "2019-12-01",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2019-11-29",
+    "endDate": "2019-11-29",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2019-12-02",
+    "endDate": "2019-12-02",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2019-12-25",
+    "endDate": "2019-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2020-01-02",
+    "endDate": "2020-01-31",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2020-04-24",
+    "endDate": "2020-04-26",
+    "name": "Green Friday"
+   },
+   {
+    "startDate": "2020-11-11",
+    "endDate": "2020-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2020-11-19",
+    "endDate": "2020-11-29",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2020-11-27",
+    "endDate": "2020-11-27",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2020-11-30",
+    "endDate": "2020-11-30",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2020-12-25",
+    "endDate": "2020-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2021-01-01",
+    "endDate": "2021-01-15",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2021-11-11",
+    "endDate": "2021-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2021-11-18",
+    "endDate": "2021-11-28",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2021-11-26",
+    "endDate": "2021-11-26",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2021-11-29",
+    "endDate": "2021-11-29",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2021-12-25",
+    "endDate": "2021-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2022-01-01",
+    "endDate": "2022-01-15",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2022-11-11",
+    "endDate": "2022-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2022-11-21",
+    "endDate": "2022-11-27",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2022-11-25",
+    "endDate": "2022-11-25",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2022-11-28",
+    "endDate": "2022-11-28",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2022-12-25",
+    "endDate": "2022-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2023-01-01",
+    "endDate": "2023-01-14",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2023-11-11",
+    "endDate": "2023-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2023-11-16",
+    "endDate": "2023-11-26",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2023-11-24",
+    "endDate": "2023-11-24",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2023-11-27",
+    "endDate": "2023-11-27",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2023-12-25",
+    "endDate": "2023-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2024-01-01",
+    "endDate": "2024-01-14",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2024-11-11",
+    "endDate": "2024-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2024-11-20",
+    "endDate": "2024-12-01",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2024-11-29",
+    "endDate": "2024-11-29",
+    "name": "Black Friday"
+   },
+   {
+    "startDate": "2024-12-02",
+    "endDate": "2024-12-02",
+    "name": "Cyber Monday"
+   },
+   {
+    "startDate": "2024-12-25",
+    "endDate": "2024-12-31",
+    "name": "Romjulsalg"
+   },
+   {
+    "startDate": "2025-01-01",
+    "endDate": "2025-01-14",
+    "name": "Januarsalg"
+   },
+   {
+    "startDate": "2025-11-11",
+    "endDate": "2025-11-11",
+    "name": "Singles' Day"
+   },
+   {
+    "startDate": "2025-11-19",
+    "endDate": "2025-11-30",
+    "name": "Black Week"
+   },
+   {
+    "startDate": "2025-11-28",
+    "endDate": "2025-11-28",
+    "name": "Black Friday"
+   }
+  ]
+ }
+}
