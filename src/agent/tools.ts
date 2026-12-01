@@ -1,0 +1,152 @@
+import type Anthropic from "@anthropic-ai/sdk";
+import { z } from "zod";
+import { VISUAL_TYPES } from "./visualSchemas";
+
+const slot = z.enum(["cpu", "motherboard", "memory", "gpu", "storage", "cooler", "case", "psu", "fans", "network", "other"]);
+const productId = z.number().int().positive();
+
+const specKeys = z
+  .object({
+    socket: z.string(),
+    formFactor: z.enum(["E-ATX", "ATX", "mATX", "ITX", "SSI-EEB", "SSI-CEB"]),
+    tdpW: z.number(),
+    memoryType: z.string(),
+    memoryTypes: z.array(z.string()),
+    memorySlots: z.number(),
+    maxMemoryGB: z.number(),
+    m2Slots: z.number(),
+    sataPorts: z.number(),
+    capacityGB: z.number(),
+    modules: z.number(),
+    speedMTs: z.number(),
+    lengthMm: z.number(),
+    vramGB: z.number(),
+    wattage: z.number(),
+    psuFormat: z.string(),
+    supportedFormFactors: z.array(z.enum(["E-ATX", "ATX", "mATX", "ITX", "SSI-EEB", "SSI-CEB"])),
+    maxGpuLengthMm: z.number(),
+    maxCoolerHeightMm: z.number(),
+    bays35: z.number(),
+    coolerType: z.enum(["air", "aio"]),
+    coolerSockets: z.array(z.string()),
+    heightMm: z.number(),
+    radiatorMm: z.number(),
+    igpu: z.boolean(),
+    ecc: z.boolean(),
+    registered: z.boolean(),
+    driveForm: z.enum(["m2", "2.5", "3.5"]),
+  })
+  .partial()
+  .strict();
+
+export const TOOL_INPUTS = {
+  search_parts: z.object({
+    slot: slot.describe("Which build slot the part is for"),
+    query: z.string().min(2).max(80).describe("Specific search terms, e.g. 'ryzen 7 9800x3d' or 'b650 wifi atx'"),
+    max_price: z.number().positive().optional().describe("Only return products at or below this price (kr)"),
+    limit: z.number().int().min(1).max(12).optional().describe("How many results to return (default 8)"),
+  }),
+  get_part_details: z.object({
+    product_id: productId,
+    slot: slot.optional(),
+  }),
+  add_part: z.object({
+    product_id: productId,
+    slot,
+    quantity: z.number().int().min(1).max(32).optional(),
+    reason: z.string().max(200).describe("One short sentence shown to the user, e.g. 'Best gaming CPU for the money'"),
+  }),
+  remove_part: z.object({
+    slot,
+    product_id: productId.optional().describe("Which product to remove when the slot holds several"),
+  }),
+  set_part_specs: z.object({
+    product_id: productId,
+    specs: specKeys.describe("Only the spec fields you are confident about"),
+  }),
+  check_compatibility: z.object({}),
+  analyze_price: z.object({
+    product_id: productId,
+    range: z.enum(["SixMonths", "OneYear", "TwoYear"]).optional(),
+  }),
+  update_build: z.object({
+    name: z.string().min(1).max(60).optional(),
+    kind: z.enum(["gaming", "workstation", "server", "nas", "office", "custom"]).optional(),
+    use_case: z.string().max(400).optional(),
+    budget_target: z.number().positive().optional(),
+    budget_max: z.number().positive().optional(),
+    flexibility: z.enum(["strict", "flexible", "open"]).optional(),
+    allocation: z.partialRecord(slot, z.number().min(0).max(1)).optional().describe("Share of budget per slot, fractions summing to ~1"),
+  }),
+  set_targets: z.object({
+    targets: z
+      .array(z.object({ text: z.string().min(2).max(80), slot: slot.optional(), priority: z.enum(["must", "prefer"]) }))
+      .min(1)
+      .max(10),
+    replace: z.boolean().optional().describe("Replace all existing assistant-authored targets"),
+  }),
+  add_note: z.object({
+    text: z.string().min(3).max(200),
+    slot: slot.optional(),
+  }),
+  show_visual: z.object({
+    type: z.enum(VISUAL_TYPES as [string, ...string[]]),
+    title: z.string().min(1).max(60),
+    data: z.record(z.string(), z.unknown()),
+  }),
+  suggest_replies: z.object({
+    options: z.array(z.string().min(1).max(60)).min(1).max(4),
+  }),
+} as const;
+
+export type ToolName = keyof typeof TOOL_INPUTS;
+
+const DESCRIPTIONS: Record<ToolName, string> = {
+  search_parts:
+    "Search Norwegian shops for parts in one slot. Opens the part picker in the workspace for the user. Returns up to `limit` results with id, price, shop count, key specs and whether each fits the current build.",
+  get_part_details:
+    "Get full specs, shop offers and stock for one product. Use before adding a part you haven't verified.",
+  add_part:
+    "Put a product into the build (replaces the existing part in single slots like cpu/motherboard/case/psu/cooler; adds alongside in memory/gpu/storage/fans/network). The slot glows for the user.",
+  remove_part: "Remove a part from the build.",
+  set_part_specs:
+    "Fill in or correct spec fields for a part already in the build when the shop data is missing them, so compatibility checks work. Use only values you're confident about.",
+  check_compatibility: "Run all compatibility checks on the current build and return issues with severity.",
+  analyze_price:
+    "Analyse a product's price history: current vs lows, trend, how it behaved in past Norwegian sales and the upcoming ones, a 60-day forecast and a buy/wait verdict.",
+  update_build: "Change the build's name, type, use case, budget target/max/flexibility or per-slot budget allocation.",
+  set_targets: "Record hard requirements (must) or wishes (prefer) for the build, e.g. '32 GB DDR5', 'Under 35 dB'.",
+  add_note:
+    "Save a short guidance note that should steer future picks, e.g. 'SSD: prioritise random 4K latency over sequential speed'.",
+  show_visual: `Open a visual over the workspace. type and data:
+- price_forecast: {product_id, annotations?: [{date: "YYYY-MM-DD", label, expected_change_pct?}]}
+- price_compare: {product_ids: [2-5 ids]}
+- comparison_table: {slot, product_ids: [2-4 ids], verdicts?: {"<id>": "one line"}}
+- options: {slot, product_ids: [1-6 ids], notes?: {"<id>": "why"}}
+- budget_breakdown: {}   - power_budget: {}   - fit_check: {}
+- spec_radar: {axes: [3-8 labels], series: [{label, values: [0-10 per axis]}]}
+- insight_cards: {cards: [{title, value, detail?, tone?: good|warn|bad|neutral}]}
+- buy_timeline: {steps: [{label, action: buy_now|wait|watch, date?, product_id?, note?}]}
+- bar_chart: {bars: [{label, value, highlight?}], unit?, note?}`,
+  suggest_replies: "Show 1–4 tappable follow-up replies under your message, phrased as the user would say them.",
+};
+
+function jsonSchema(schema: z.ZodTypeAny): Anthropic.Beta.BetaTool.InputSchema {
+  const { $schema: _ignored, ...rest } = z.toJSONSchema(schema, { io: "input" }) as Record<string, unknown>;
+  return rest as Anthropic.Beta.BetaTool.InputSchema;
+}
+
+export const CLIENT_TOOLS: Anthropic.Beta.BetaTool[] = (Object.keys(TOOL_INPUTS) as ToolName[]).map((name) => ({
+  name,
+  description: DESCRIPTIONS[name],
+  input_schema: jsonSchema(TOOL_INPUTS[name]),
+}));
+
+export const WEB_SEARCH_TOOL: Anthropic.Beta.BetaWebSearchTool20260209 = {
+  type: "web_search_20260209",
+  name: "web_search",
+  max_uses: 4,
+  user_location: { type: "approximate", country: "NO", city: "Oslo", timezone: "Europe/Oslo" },
+};
+
+export const TOOLS: Anthropic.Beta.BetaToolUnion[] = [...CLIENT_TOOLS, WEB_SEARCH_TOOL];

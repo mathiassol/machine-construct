@@ -1,0 +1,258 @@
+import { budgetSummary } from "@/domain/budget";
+import { SLOT_BY_ID } from "@/domain/categories";
+import { checkBuild, checkCandidate } from "@/domain/compat";
+import { normalizeSpecs } from "@/domain/specs";
+import { uid, nowIso } from "@/domain/buildOps";
+import type { Activity, ActivityKind, Build, NormalizedSpecs, Slot, VisualType } from "@/domain/types";
+import { getProduct } from "@/lib/bridge";
+import { kr, shortDate } from "@/lib/format";
+import { partFromDetail } from "@/lib/parts";
+import { loadPriceData } from "@/lib/priceData";
+import { useBuilds } from "@/state/builds";
+import { useUI } from "@/state/ui";
+import { specLine } from "./snapshot";
+import { TOOL_INPUTS, type ToolName } from "./tools";
+import { VISUAL_SCHEMAS } from "./visualSchemas";
+
+export interface ToolContext {
+  buildId: string;
+  onActivity(a: Activity): void;
+}
+
+export interface ToolResult {
+  content: string;
+  isError?: boolean;
+}
+
+class ToolError extends Error {}
+
+const getBuild = (id: string): Build => {
+  const b = useBuilds.getState().builds[id];
+  if (!b) throw new ToolError("This build no longer exists.");
+  return b;
+};
+
+function compatLine(build: Build): string {
+  const r = checkBuild(build);
+  const issues = r.issues.filter((i) => i.severity !== "info").map((i) => `[${i.severity}] ${i.title}`);
+  return `compatibility: ${r.status}${issues.length ? ` — ${issues.join("; ")}` : ""}`;
+}
+
+type Handler = (input: never, ctx: ToolContext, act: (label: string, detail?: string) => void) => Promise<string>;
+
+const handlers: { [K in ToolName]: Handler } = {
+  async search_parts(input: { slot: Slot; query: string; max_price?: number; limit?: number }, ctx, act) {
+    act(`Searching ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, input.query);
+    const limit = input.limit ?? 8;
+    let results = await useUI.getState().openPicker(input.slot, { query: input.query, by: "assistant" });
+    if (input.max_price) results = results.filter((r) => r.price != null && r.price <= input.max_price!);
+    results = results.slice(0, limit);
+    if (!results.length) return `No ${input.slot} results for "${input.query}". Try broader or different terms.`;
+    // Wait for spec/fit checks so the model gets verified data.
+    const build = getBuild(ctx.buildId);
+    const lines = await Promise.all(
+      results.map(async (r) => {
+        try {
+          const detail = await getProduct(r.id);
+          const specs = normalizeSpecs(input.slot, detail.properties, detail.summary.name);
+          const issues = checkCandidate(build, input.slot, specs, r.name);
+          const stock = detail.offers.some((o) => o.stock === "in_stock") ? "in stock" : "not in stock";
+          const fit = issues.length ? `DOESN'T FIT: ${issues.map((i) => i.title).join(", ")}` : "fits";
+          return `- id ${r.id}: ${r.name} — ${kr(r.price)} — ${detail.offers.length} shops, ${stock} — ${specLine(specs) || "few specs"} — ${fit}`;
+        } catch {
+          return `- id ${r.id}: ${r.name} — ${kr(r.price)} — ${r.shopCount} shops — specs unavailable`;
+        }
+      }),
+    );
+    return `Results for "${input.query}" (${input.slot}):\n${lines.join("\n")}`;
+  },
+
+  async get_part_details(input: { product_id: number; slot?: Slot }, _ctx, act) {
+    const d = await getProduct(input.product_id).catch(() => {
+      throw new ToolError(`No product with id ${input.product_id}.`);
+    });
+    act("Checking details", d.summary.name);
+    useUI.getState().setPickerFocus(input.product_id);
+    const props = d.properties
+      .slice(0, 45)
+      .map((p) => `${p.name}: ${Array.isArray(p.value) ? p.value.join("/") : String(p.value)}${p.unit ?? ""}`)
+      .join("; ");
+    const offers = d.offers
+      .slice(0, 6)
+      .map((o) => `${o.shop} ${kr(o.price)} (${o.stock.replace("_", " ")})`)
+      .join("; ");
+    return `${d.summary.name} (id ${d.summary.id})\ncategory: ${d.summary.categoryPath.join(" > ")}\noffers: ${offers || "none"}\nspecs: ${props || "none listed"}`;
+  },
+
+  async add_part(input: { product_id: number; slot: Slot; quantity?: number; reason: string }, ctx, act) {
+    getBuild(ctx.buildId);
+    const d = await getProduct(input.product_id).catch(() => {
+      throw new ToolError(`No product with id ${input.product_id}; search again and use an id from the results.`);
+    });
+    act(`Adding to ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, d.summary.name);
+    const part = partFromDetail(d, input.slot, { addedBy: "assistant", quantity: input.quantity, reason: input.reason });
+    useBuilds.getState().addPart(ctx.buildId, part);
+    const ui = useUI.getState();
+    ui.closePicker();
+    const placed = getBuild(ctx.buildId).parts.find((p) => p.productId === part.productId && p.slot === part.slot);
+    if (placed) ui.flash(placed.uid);
+    const b = getBuild(ctx.buildId);
+    const sum = budgetSummary(b);
+    return `Added ${d.summary.name} at ${kr(part.price)}${part.bestShop ? ` (${part.bestShop})` : ""}. Build total ${kr(sum.total)} of ${kr(sum.target)} target. ${compatLine(b)}`;
+  },
+
+  async remove_part(input: { slot: Slot; product_id?: number }, ctx, act) {
+    const b = getBuild(ctx.buildId);
+    const target = b.parts.find((p) => p.slot === input.slot && (input.product_id === undefined || p.productId === input.product_id));
+    if (!target) throw new ToolError(`Nothing in ${input.slot} to remove.`);
+    act(`Removing from ${SLOT_BY_ID[input.slot].label.toLowerCase()}`, target.name);
+    useBuilds.getState().removePart(ctx.buildId, target.uid);
+    return `Removed ${target.name}. ${compatLine(getBuild(ctx.buildId))}`;
+  },
+
+  async set_part_specs(input: { product_id: number; specs: NormalizedSpecs }, ctx, act) {
+    const b = getBuild(ctx.buildId);
+    const p = b.parts.find((x) => x.productId === input.product_id);
+    if (!p) throw new ToolError(`Product ${input.product_id} isn't in the build.`);
+    act("Filling in specs", p.name);
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      const part = d.parts.find((x) => x.uid === p.uid);
+      if (part) part.specs = { ...part.specs, ...input.specs };
+    });
+    return `Updated specs for ${p.name}. ${compatLine(getBuild(ctx.buildId))}`;
+  },
+
+  async check_compatibility(_input: Record<string, never>, ctx, act) {
+    act("Checking compatibility");
+    const r = checkBuild(getBuild(ctx.buildId));
+    if (!r.issues.length) return `All checks pass. Estimated peak ${r.powerW} W.`;
+    return `status: ${r.status}; estimated peak ${r.powerW} W${r.psuW ? ` on ${r.psuW} W PSU` : ""}\n${r.issues
+      .map((i) => `[${i.severity}] ${i.title}: ${i.detail}`)
+      .join("\n")}`;
+  },
+
+  async analyze_price(input: { product_id: number; range?: "SixMonths" | "OneYear" | "TwoYear" }, _ctx, act) {
+    const d = await getProduct(input.product_id).catch(() => {
+      throw new ToolError(`No product with id ${input.product_id}.`);
+    });
+    act("Analysing price history", d.summary.name);
+    const { series, analysis: a } = await loadPriceData(input.product_id, input.range ?? "TwoYear");
+    if (a.verdict === "unknown") return `${d.summary.name}: not enough price history (${series.length} days).`;
+    const at = (i: number) => a.forecast[i] && `${shortDate(a.forecast[i].date)} ~${kr(a.forecast[i].price)}`;
+    const events = a.eventEffects
+      .filter((e) => e.nextStart)
+      .map((e) => `${e.name} ${shortDate(e.nextStart!)} (${e.samples ? `measured ~${e.avgDropPct.toFixed(0)}% drop over ${e.samples} past sale(s)` : `typical ~${e.avgDropPct}%`})`);
+    return [
+      `${d.summary.name}: ${a.summary}`,
+      `current ${kr(a.current)}, all-time low ${kr(a.allTimeLow)}, 30-day low ${kr(a.low30)}, 90-day median ${kr(a.median90)}, volatility ${(a.volatility * 100).toFixed(1)}%`,
+      `trend ${a.trendPctPerMonth.toFixed(1)}%/month; history ${series.length} days`,
+      events.length ? `upcoming sales: ${events.join("; ")}` : "no sales in the next months",
+      `forecast: ${[at(6), at(29), at(59)].filter(Boolean).join(", ")}`,
+      `verdict: ${a.verdict}${a.waitFor ? ` — wait for ${a.waitFor.name} (${shortDate(a.waitFor.date)}), expect ~${kr(a.waitFor.expectedPrice)}` : ""}; confidence ${(a.confidence * 100).toFixed(0)}%`,
+    ].join("\n");
+  },
+
+  async update_build(
+    input: { name?: string; kind?: Build["kind"]; use_case?: string; budget_target?: number; budget_max?: number; flexibility?: Build["budget"]["flexibility"]; allocation?: Partial<Record<Slot, number>> },
+    ctx,
+    act,
+  ) {
+    getBuild(ctx.buildId);
+    act("Updating build settings");
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      if (input.name) d.name = input.name;
+      if (input.kind) d.kind = input.kind;
+      if (input.use_case !== undefined) d.useCase = input.use_case;
+      if (input.budget_target) d.budget.target = input.budget_target;
+      if (input.budget_max) d.budget.max = input.budget_max;
+      if (input.flexibility) d.budget.flexibility = input.flexibility;
+      if (input.allocation) d.budget.allocation = input.allocation;
+    });
+    if (input.budget_target || input.allocation) useUI.getState().flash("budget");
+    const b = getBuild(ctx.buildId);
+    return `Saved. Budget target ${kr(b.budget.target)}${b.budget.max ? `, max ${kr(b.budget.max)}` : ""}.`;
+  },
+
+  async set_targets(input: { targets: { text: string; slot?: Slot; priority: "must" | "prefer" }[]; replace?: boolean }, ctx, act) {
+    act("Setting targets", input.targets.map((t) => t.text).join(", "));
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      if (input.replace) d.targets = d.targets.filter((t) => t.source === "user");
+      for (const t of input.targets) {
+        if (d.targets.some((x) => x.text.toLowerCase() === t.text.toLowerCase())) continue;
+        d.targets.push({ id: uid("t_"), text: t.text, slot: t.slot, priority: t.priority, source: "assistant" });
+      }
+    });
+    useUI.getState().flash("targets");
+    return `Targets now: ${getBuild(ctx.buildId).targets.map((t) => `[${t.priority}] ${t.text}`).join("; ")}`;
+  },
+
+  async add_note(input: { text: string; slot?: Slot }, ctx, act) {
+    act("Saving a note", input.text);
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      d.notes.push({ id: uid("n_"), text: input.text, slot: input.slot, source: "assistant", createdAt: nowIso() });
+    });
+    useUI.getState().flash("targets");
+    return "Note saved.";
+  },
+
+  async show_visual(input: { type: string; title: string; data: Record<string, unknown> }, ctx, act) {
+    const type = input.type as VisualType;
+    const schema = VISUAL_SCHEMAS[type];
+    const parsed = schema.safeParse(input.data ?? {});
+    if (!parsed.success) throw new ToolError(`Invalid data for ${type}: ${parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
+    act("Opening visual", input.title);
+    const id = uid("v_");
+    useBuilds.getState().update(ctx.buildId, (d) => {
+      d.visuals.push({ id, type, title: input.title, data: parsed.data, createdAt: nowIso(), by: "assistant" });
+      if (d.visuals.length > 40) d.visuals.splice(0, d.visuals.length - 40);
+    });
+    useUI.getState().showVisual(id);
+    return `Showing "${input.title}" to the user.`;
+  },
+
+  async suggest_replies() {
+    // Handled by the loop (attaches chips to the message); nothing to do here.
+    return "Shown.";
+  },
+};
+
+const ACTIVITY_KIND: Record<ToolName, ActivityKind> = {
+  search_parts: "search",
+  get_part_details: "details",
+  add_part: "add",
+  remove_part: "remove",
+  set_part_specs: "specs",
+  check_compatibility: "compat",
+  analyze_price: "price",
+  update_build: "budget",
+  set_targets: "target",
+  add_note: "note",
+  show_visual: "visual",
+  suggest_replies: "think",
+};
+
+export async function executeTool(name: string, rawInput: unknown, ctx: ToolContext): Promise<ToolResult> {
+  if (!(name in TOOL_INPUTS)) return { content: `Unknown tool "${name}".`, isError: true };
+  const tool = name as ToolName;
+  const parsed = TOOL_INPUTS[tool].safeParse(rawInput ?? {});
+  if (!parsed.success) {
+    return { content: `Invalid input: ${parsed.error.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ")}`, isError: true };
+  }
+  const activity: Activity = { id: uid("a_"), kind: ACTIVITY_KIND[tool], label: tool.replace(/_/g, " "), status: "running" };
+  let announced = false;
+  const act = (label: string, detail?: string) => {
+    activity.label = label;
+    activity.detail = detail;
+    announced = true;
+    ctx.onActivity({ ...activity });
+  };
+  try {
+    const content = await (handlers[tool] as (i: unknown, c: ToolContext, a: typeof act) => Promise<string>)(parsed.data, ctx, act);
+    if (announced) ctx.onActivity({ ...activity, status: "done" });
+    return { content };
+  } catch (e) {
+    const msg = e instanceof ToolError ? e.message : `Something went wrong: ${e instanceof Error ? e.message : String(e)}`;
+    if (announced) ctx.onActivity({ ...activity, status: "error" });
+    return { content: msg, isError: true };
+  }
+}
