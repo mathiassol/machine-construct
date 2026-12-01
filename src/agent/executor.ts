@@ -141,7 +141,7 @@ const handlers: { [K in ToolName]: Handler } = {
     const at = (i: number) => a.forecast[i] && `${shortDate(a.forecast[i].date)} ~${kr(a.forecast[i].price)}`;
     const events = a.eventEffects
       .filter((e) => e.nextStart)
-      .map((e) => `${e.name} ${shortDate(e.nextStart!)} (${e.samples ? `measured ~${e.avgDropPct.toFixed(0)}% drop over ${e.samples} past sale(s)` : `typical ~${e.avgDropPct}%`})`);
+      .map((e) => `${e.name} ${shortDate(e.nextStart!)} (${e.samples ? `measured ~${e.avgDropPct.toFixed(0)}% drop over ${e.samples} past sale(s), expect ~${e.expectedDropPct.toFixed(0)}%` : `typical ~${e.avgDropPct}%`})`);
     return [
       `${d.summary.name}: ${a.summary}`,
       `current ${kr(a.current)}, all-time low ${kr(a.allTimeLow)}, 30-day low ${kr(a.low30)}, 90-day median ${kr(a.median90)}, volatility ${(a.volatility * 100).toFixed(1)}%`,

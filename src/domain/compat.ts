@@ -173,7 +173,8 @@ function rules(build: BuildLike): Issue[] {
   }
 
   // Display output
-  if (cpu && gpus.length === 0) {
+  // When a GPU is essential for this kind and simply not chosen yet, "Build incomplete" covers it.
+  if (cpu && gpus.length === 0 && !isEssential("gpu", kind)) {
     if (cpu.specs.igpu === false) {
       if (!headless) {
         push({ id: "display", severity: "error", title: "No display output", detail: "The processor has no integrated graphics; add a graphics card.", slots: ["gpu", "cpu"] });

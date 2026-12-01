@@ -13,7 +13,10 @@ export interface Annotation {
 
 export interface EventEffect {
   name: string;
+  /** Raw average drop measured on this product (or the prior when unmeasured). */
   avgDropPct: number;
+  /** Measured drop shrunk toward the prior by sample count; used for forecasts. */
+  expectedDropPct: number;
   samples: number;
   nextStart?: string;
   nextEnd?: string;
@@ -169,10 +172,12 @@ function eventEffects(series: DailyPrice[], events: SaleEvent[], today: string):
     // No published future date: assume the same weekday one year after the last one.
     const nextStart = future?.start ?? (lastPast ? addDays(lastPast.start, 364) : undefined);
     const nextEnd = future?.end ?? (lastPast ? addDays(lastPast.end, 364) : undefined);
+    const measured = drops.length ? drops.reduce((a, b) => a + b, 0) / drops.length : prior(name);
     out.push({
       name,
       samples: drops.length,
-      avgDropPct: drops.length ? drops.reduce((a, b) => a + b, 0) / drops.length : prior(name),
+      avgDropPct: measured,
+      expectedDropPct: (measured * drops.length + prior(name)) / (drops.length + 1),
       nextStart: nextStart && nextStart >= today ? nextStart : undefined,
       nextEnd: nextStart && nextStart >= today ? nextEnd : undefined,
     });
@@ -232,7 +237,7 @@ export function analyzePrice(
     for (const e of effects) {
       if (!e.nextStart || !e.nextEnd) continue;
       const weight = e.samples ? 1 : 0.5;
-      const drop = (e.avgDropPct / 100) * weight;
+      const drop = (e.expectedDropPct / 100) * weight;
       if (date >= e.nextStart && date <= e.nextEnd) price *= 1 - drop;
       else if (date > e.nextEnd && diffDays(e.nextEnd, date) <= 4) price *= 1 - drop * (1 - diffDays(e.nextEnd, date) / 5);
     }
@@ -248,10 +253,10 @@ export function analyzePrice(
   let waitFor: PriceAnalysis["waitFor"];
   const upcoming = effects
     .filter((e) => e.nextStart && diffDays(today, e.nextStart) <= 45)
-    .map((e) => ({ e, expected: current * (1 - e.avgDropPct / 100) }))
+    .map((e) => ({ e, expected: current * (1 - e.expectedDropPct / 100) }))
     .sort((a, b) => a.expected - b.expected);
-  const measured = upcoming.find((u) => u.e.samples > 0 && u.e.avgDropPct >= 4);
-  const priorOnly = upcoming.find((u) => u.e.samples === 0 && u.e.avgDropPct >= 6 && diffDays(today, u.e.nextStart!) <= 30);
+  const measured = upcoming.find((u) => u.e.samples > 0 && u.e.expectedDropPct >= 4);
+  const priorOnly = upcoming.find((u) => u.e.samples === 0 && u.e.expectedDropPct >= 6 && diffDays(today, u.e.nextStart!) <= 30);
   const nearLow = current <= low90 * 1.02;
 
   if (measured) {

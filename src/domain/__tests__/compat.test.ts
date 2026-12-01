@@ -79,7 +79,10 @@ describe("checkBuild", () => {
     const noGpu = full()
       .filter((p) => p.slot !== "gpu")
       .map((p) => (p.slot === "cpu" ? custom("cpu", { ...p.specs, igpu: false }) : p));
-    expect(errors(noGpu)).toContain("No display output");
+    // Gaming needs a GPU anyway: reported as incomplete, not as a display conflict.
+    expect(errors(noGpu)).not.toContain("No display output");
+    expect(run(noGpu).issues.find((i) => i.id === "missing")?.detail).toMatch(/Graphics card/);
+    expect(errors(noGpu, "office")).toContain("No display output");
     // A server can run headless: downgrade to a warning.
     expect(errors(noGpu, "server")).not.toContain("No display output");
     expect(titles(noGpu, "server")).toContain("No display output");
@@ -124,6 +127,15 @@ describe("checkCandidate", () => {
     const build = { parts: full().filter((p) => p.slot !== "motherboard"), kind: "gaming" as BuildKind };
     const issues = checkCandidate(build, "motherboard", { socket: "LGA1851", memoryType: "DDR5", formFactor: "ATX" }, "Intel board");
     expect(issues.map((i) => i.title)).toContain("Socket mismatch");
+  });
+
+  it("doesn't flag a CPU without iGPU while the build's GPU is still to be chosen", () => {
+    const build = { parts: [part("motherboard", "motherboard")], kind: "gaming" as BuildKind };
+    const issues = checkCandidate(build, "cpu", { socket: "AM5", igpu: false, memoryTypes: ["DDR5"] }, "Ryzen 7 9700X");
+    expect(issues).toEqual([]);
+    // An office build doesn't need a GPU, so the warning is real there.
+    const office = checkCandidate({ ...build, kind: "office" }, "cpu", { socket: "AM5", igpu: false }, "Ryzen 7 9700X");
+    expect(office.map((i) => i.title)).toContain("No display output");
   });
 
   it("ignores issues unrelated to the candidate", () => {

@@ -1,1 +1,230 @@
 @import "tailwindcss";
+@import "@fontsource/ibm-plex-sans/latin-400.css";
+@import "@fontsource/ibm-plex-sans/latin-500.css";
+@import "@fontsource/ibm-plex-sans/latin-600.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Light theme */
+:root {
+  --radius: 0.5rem;
+  --background: #f5f6f8;
+  --foreground: #15181d;
+  --panel: #ffffff;
+  --raised: #f0f2f5;
+  --card: #ffffff;
+  --card-foreground: #15181d;
+  --popover: #ffffff;
+  --popover-foreground: #15181d;
+  --primary: #15181d;
+  --primary-foreground: #ffffff;
+  --secondary: #eceef2;
+  --secondary-foreground: #15181d;
+  --muted: #eceef2;
+  --muted-foreground: #5f6773;
+  --accent: #eceef2;
+  --accent-foreground: #15181d;
+  --destructive: #d64545;
+  --border: #e1e4e9;
+  --input: #dfe2e7;
+  --ring: #4f5bd5;
+  --trace: #4f5bd5;
+  --trace-soft: rgb(79 91 213 / 0.1);
+  --fit: #1f9d63;
+  --warn: #b7791f;
+  --bad: #d64545;
+  --chart-1: #4f5bd5;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+}
+
+/* Dark theme (default) */
+.dark {
+  --background: #121418;
+  --foreground: #e6e8eb;
+  --panel: #171a1f;
+  --raised: #1d2127;
+  --card: #171a1f;
+  --card-foreground: #e6e8eb;
+  --popover: #1b1f25;
+  --popover-foreground: #e6e8eb;
+  --primary: #e6e8eb;
+  --primary-foreground: #121418;
+  --secondary: #22262d;
+  --secondary-foreground: #e6e8eb;
+  --muted: #22262d;
+  --muted-foreground: #8b929c;
+  --accent: #252a32;
+  --accent-foreground: #e6e8eb;
+  --destructive: #ef5f5f;
+  --border: #262b33;
+  --input: #2c313a;
+  --ring: #8b93ff;
+  --trace: #8b93ff;
+  --trace-soft: rgb(139 147 255 / 0.12);
+  --fit: #4cc38a;
+  --warn: #e5a54b;
+  --bad: #ef5f5f;
+  --chart-1: #7a83f2;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-trace: var(--trace);
+  --color-trace-soft: var(--trace-soft);
+  --color-fit: var(--fit);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --radius-sm: calc(var(--radius) - 3px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "tnum" 1, "cv01" 1;
+    font-size: 14px;
+    line-height: 1.45;
+    overflow: hidden;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [data-selectable] {
+    user-select: text;
+  }
+  ::selection {
+    background: var(--trace-soft);
+  }
+  /* Quiet scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+}
+
+/* Assistant trace: a part the assistant just touched. */
+@keyframes trace-pulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--trace), inset 0 0 0 1px var(--trace);
+    background-color: var(--trace-soft);
+  }
+  70% {
+    box-shadow: 0 0 0 6px transparent, inset 0 0 0 1px var(--trace);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent, inset 0 0 0 1px transparent;
+    background-color: transparent;
+  }
+}
+.trace-flash {
+  animation: trace-pulse 2.4s ease-out;
+}
+
+@keyframes trace-sweep {
+  from {
+    background-position: 200% 0;
+  }
+  to {
+    background-position: -200% 0;
+  }
+}
+.trace-shimmer {
+  background-image: linear-gradient(90deg, transparent 0%, var(--trace-soft) 40%, var(--trace-soft) 60%, transparent 100%);
+  background-size: 200% 100%;
+  animation: trace-sweep 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-flash,
+  .trace-shimmer {
+    animation: none;
+  }
+}
+
+/* Markdown in chat */
+.chat-md p {
+  margin: 0 0 0.5em;
+}
+.chat-md p:last-child {
+  margin-bottom: 0;
+}
+.chat-md ul,
+.chat-md ol {
+  margin: 0.25em 0 0.5em 1.1em;
+}
+.chat-md ul {
+  list-style: disc;
+}
+.chat-md ol {
+  list-style: decimal;
+}
+.chat-md li {
+  margin: 0.1em 0;
+}
+.chat-md strong {
+  font-weight: 600;
+}
+.chat-md code {
+  font-size: 0.92em;
+  padding: 0.05em 0.3em;
+  border-radius: 4px;
+  background: var(--muted);
+}
+.chat-md a {
+  color: var(--trace);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.chat-md table {
+  border-collapse: collapse;
+  margin: 0.4em 0;
+  font-size: 0.92em;
+}
+.chat-md th,
+.chat-md td {
+  border: 1px solid var(--border);
+  padding: 0.2em 0.45em;
+  text-align: left;
+}

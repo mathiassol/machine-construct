@@ -50,6 +50,8 @@ describe("analyzePrice", () => {
     const bw = a.eventEffects.find((e) => e.name === "Black Week");
     expect(bw?.samples).toBe(1);
     expect(bw?.avgDropPct).toBeCloseTo(12, 0);
+    // One sample is shrunk toward the 8% Black Week prior: (12 + 8) / 2.
+    expect(bw?.expectedDropPct).toBeCloseTo(10, 0);
   });
 
   it("says buy now for a flat series sitting at its low", () => {
