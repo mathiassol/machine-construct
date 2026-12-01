@@ -200,7 +200,7 @@ export function planImport(raw: RawHardware): ImportPlan {
 
   // Storage (internal drives only).
   (raw.disks ?? [])
-    .filter((d) => d.model && !/usb|sd|mmc|virtual/i.test(d.bus ?? ""))
+    .filter((d) => d.model && !/usb|sd|mmc|virtual/i.test(d.bus ?? "") && !/virtual disk|vmware|qemu|vbox|msft virtual/i.test(d.model))
     .forEach((d, i) => {
       const nvme = /nvme/i.test(d.bus ?? "") || /nvme/i.test(d.model ?? "");
       const hdd = /hdd/i.test(d.media ?? "");

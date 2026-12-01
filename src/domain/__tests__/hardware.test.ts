@@ -51,6 +51,11 @@ describe("planImport (real Windows detection)", () => {
     expect(ram[0].queries).toEqual([]);
   });
 
+  it("ignores virtual disks (VMs, WSL)", () => {
+    const p = planImport({ platform: "linux", disks: [{ model: "Virtual Disk", bytes: 1099511627776, media: "HDD", bus: "" }, { model: "QEMU HARDDISK", bytes: 5e10 }] });
+    expect(p.items.filter((i) => i.slot === "storage")).toHaveLength(0);
+  });
+
   it("flags laptops", () => {
     expect(planImport({ platform: "windows", system: { chassis: "laptop" } }).laptop).toBe(true);
   });
