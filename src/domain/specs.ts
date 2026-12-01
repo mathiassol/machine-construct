@@ -125,8 +125,13 @@ export function normalizeSpecs(slot: Slot, props: Property[], name: string): Nor
       s.chipset = t("Chipset")?.replace(/\s+/g, " ").trim();
       s.ecc = b("ECC-støtte");
       s.wifi = b("Trådløst nettverk (Wi-Fi)");
-      const hdmi = n("Antall HDMI-utganger") ?? 0;
-      s.videoOut = b("Integrert grafikkort") ?? (hdmi > 0 || b("DisplayPort") === true || undefined);
+      // Board HDMI on consumer boards needs a CPU iGPU; only server boards with a BMC
+      // (ASPEED etc.) give video on their own.
+      const serverClass =
+        /supermicro|asrock\s*rack|ipmi|\bws\b|server/i.test(name) ||
+        /\b(C\d{3}|W\d{3})\b|epyc|xeon/i.test(s.chipset ?? "") ||
+        /^(LGA(3647|4189|4677|4094)|SP\d|STR5|TR4|STRX4)$/.test(s.socket ?? "");
+      s.videoOut = serverClass && b("Integrert grafikkort") !== false ? true : undefined;
       break;
     }
     case "memory": {
