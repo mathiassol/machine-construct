@@ -1,4 +1,6 @@
-import { AlertTriangle, CheckCircle2, CircleDashed, ClipboardCopy, XCircle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, CircleDashed, ClipboardCopy, MoreHorizontal, XCircle } from "lucide-react";
+import { BuildDropdownItems } from "@/components/common/BuildActions";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { partsListMarkdown } from "@/lib/exportList";
@@ -45,6 +47,7 @@ function NameField({ build }: { build: Build }) {
       }}
       className="min-w-0 max-w-[420px] flex-1 truncate rounded bg-transparent px-1 -mx-1 text-[17px] font-semibold tracking-tight outline-none hover:bg-accent/60 focus:bg-accent"
       aria-label="Build name"
+      id="build-name-input"
     />
   );
 }
@@ -93,6 +96,17 @@ export function BuildHeader({ build }: { build: Build }) {
         </TooltipTrigger>
         <TooltipContent>Copy parts list</TooltipContent>
       </Tooltip>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <button className="flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground data-[state=open]:bg-accent" aria-label="Build actions">
+            <MoreHorizontal className="size-4" />
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="w-44">
+          <BuildDropdownItems id={build.id} />
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Popover>
         <PopoverTrigger asChild>

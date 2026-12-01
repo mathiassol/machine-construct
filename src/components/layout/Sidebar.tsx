@@ -1,5 +1,7 @@
 import { LayoutGrid, PanelLeftClose, PanelLeftOpen, Plus, Settings } from "lucide-react";
 import { LogoMark } from "@/components/brand";
+import { BuildContextItems } from "@/components/common/BuildActions";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { BuildStatusDot } from "@/components/common/BuildStatusDot";
 import { KindIcon } from "@/components/common/KindIcon";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -53,6 +55,7 @@ export function Sidebar() {
   const collapsed = useUI((s) => s.sidebarCollapsed);
   const { toggleSidebar, setWizardOpen, setSettingsOpen } = useUI();
   const streaming = useChat((s) => s.streaming);
+  const customChrome = useUI((s) => !!s.chrome?.custom);
 
   return (
     <aside
@@ -62,8 +65,8 @@ export function Sidebar() {
       )}
     >
       <div className={cn("flex h-12 items-center gap-2 px-3", collapsed && "justify-center px-0")}>
-        <LogoMark className="size-6 shrink-0 text-foreground" />
-        {!collapsed && <span className="flex-1 truncate text-[13px] font-semibold tracking-tight">Machine Construct</span>}
+        {!customChrome && <LogoMark className="size-6 shrink-0 text-foreground" />}
+        {!collapsed && <span className="flex-1 truncate text-[13px] font-semibold tracking-tight">{customChrome ? "" : "Machine Construct"}</span>}
         {!collapsed && (
           <button onClick={toggleSidebar} className="rounded p-1 text-muted-foreground hover:bg-accent hover:text-foreground" aria-label="Collapse sidebar">
             <PanelLeftClose className="size-4" />
@@ -83,8 +86,10 @@ export function Sidebar() {
             const b = builds[id];
             if (!b) return null;
             return (
+              <ContextMenu key={id}>
+                <ContextMenuTrigger asChild>
+                  <div>
               <NavButton
-                key={id}
                 icon={<KindIcon kind={b.kind} className={cn("size-4", streaming[id] && "text-trace")} />}
                 label={b.name}
                 active={activeId === id}
@@ -97,6 +102,12 @@ export function Sidebar() {
                   </span>
                 }
               />
+                  </div>
+                </ContextMenuTrigger>
+                <ContextMenuContent className="w-44">
+                  <BuildContextItems id={id} />
+                </ContextMenuContent>
+              </ContextMenu>
             );
           })}
         </div>

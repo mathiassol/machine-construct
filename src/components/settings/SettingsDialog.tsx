@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { Switch } from "@/components/ui/switch";
 import { getBridge } from "@/lib/bridge";
 import { cliLogin, cliStatus, type CliStatus } from "@/lib/cliBridge";
 import { cn } from "@/lib/utils";
@@ -192,6 +193,8 @@ export function SettingsDialog() {
           />
         </section>
 
+        <WindowSection />
+
         <DialogFooter>
           <Button variant="ghost" onClick={() => setOpen(false)}>
             Cancel
@@ -200,5 +203,33 @@ export function SettingsDialog() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+function WindowSection() {
+  const native = useSettings((s) => s.nativeTitlebar);
+  const chrome = useUI((s) => s.chrome);
+  if (!chrome) return null; // desktop app only
+  const needsRestart = native === chrome.custom; // saved choice differs from the running window
+  return (
+    <section className="space-y-2">
+      <div className="text-[13px] font-medium">Window</div>
+      <label className="flex items-center gap-3 rounded-lg border p-3">
+        <div className="flex-1">
+          <div className="text-[13px] font-medium">Use the system title bar</div>
+          <div className="text-[12px] text-muted-foreground">{needsRestart ? "Restart the app to apply this." : "Takes effect after restarting the app."}</div>
+        </div>
+        {needsRestart && (
+          <Button
+            size="sm"
+            variant="secondary"
+            onClick={() => void import("@tauri-apps/api/core").then(({ invoke }) => invoke("app_restart"))}
+          >
+            Restart now
+          </Button>
+        )}
+        <Switch checked={native} onCheckedChange={(v) => void useSettings.getState().save({ nativeTitlebar: v })} />
+      </label>
+    </section>
   );
 }

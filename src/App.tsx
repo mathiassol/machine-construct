@@ -2,12 +2,14 @@ import { useEffect } from "react";
 import { Toaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Sidebar } from "@/components/layout/Sidebar";
+import { TitleBar } from "@/components/layout/TitleBar";
 import { Overview } from "@/components/overview/Overview";
 import { Workspace } from "@/components/workspace/Workspace";
 import { ChatPanel } from "@/components/chat/ChatPanel";
 import { NewBuildWizard } from "@/components/wizard/NewBuildWizard";
 import { SettingsDialog } from "@/components/settings/SettingsDialog";
 import { CommandPalette } from "@/components/CommandPalette";
+import { DeleteBuildDialog } from "@/components/DeleteBuildDialog";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { useActiveBuild, useBuilds } from "@/state/builds";
 import { useSettings } from "@/state/settings";
@@ -68,16 +70,20 @@ export default function App() {
 
   return (
     <TooltipProvider delayDuration={300}>
-      <div className="flex h-full w-full overflow-hidden">
+      <div className="flex h-full w-full flex-col overflow-hidden">
+      <TitleBar />
+      <div className="flex min-h-0 w-full flex-1 overflow-hidden">
         <Sidebar />
         <ErrorBoundary key={build?.id ?? "overview"}>
           <main className="relative flex min-w-0 flex-1 flex-col">{build ? <Workspace build={build} /> : <Overview />}</main>
           {build && chatOpen && <ChatPanel build={build} />}
         </ErrorBoundary>
       </div>
+      </div>
       <NewBuildWizard />
       <SettingsDialog />
       <CommandPalette />
+      <DeleteBuildDialog />
       <Toaster position="bottom-center" theme="system" toastOptions={{ className: "!bg-popover !text-popover-foreground !border-border" }} />
     </TooltipProvider>
   );

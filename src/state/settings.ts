@@ -5,6 +5,7 @@ import { cliStatus } from "@/lib/cliBridge";
 interface SettingsState extends Required<Pick<Settings, "depth" | "theme" | "provider">> {
   apiKey: string;
   onboarded: boolean;
+  nativeTitlebar: boolean;
   loaded: boolean;
   load(): Promise<void>;
   save(patch: Partial<Settings>): Promise<void>;
@@ -16,6 +17,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   depth: "balanced",
   theme: "dark",
   onboarded: false,
+  nativeTitlebar: false,
   loaded: false,
   async load() {
     const s = await (await getBridge()).getSettings();
@@ -25,6 +27,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
       depth: s.depth ?? "balanced",
       theme: s.theme ?? "dark",
       onboarded: s.onboarded ?? false,
+      nativeTitlebar: s.nativeTitlebar ?? false,
       loaded: true,
     });
     // First run without a key: use the person's own Claude plan if Claude Code is signed in.
@@ -38,7 +41,7 @@ export const useSettings = create<SettingsState>()((set, get) => ({
   },
   async save(patch) {
     set(patch as Partial<SettingsState>);
-    const { provider, apiKey, depth, theme, onboarded } = get();
-    await (await getBridge()).saveSettings({ provider, apiKey, depth, theme, onboarded });
+    const { provider, apiKey, depth, theme, onboarded, nativeTitlebar } = get();
+    await (await getBridge()).saveSettings({ provider, apiKey, depth, theme, onboarded, nativeTitlebar });
   },
 }));

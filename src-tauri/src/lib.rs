@@ -2,6 +2,7 @@ mod assistant_cli;
 mod hardware;
 mod pricing;
 mod storage;
+mod window;
 #[cfg(test)]
 mod storage_tests;
 
@@ -13,6 +14,7 @@ pub fn run() {
         .plugin(tauri_plugin_opener::init())
         .manage(pricing::PricingService::new())
         .manage(runtime::CliRuntime::default())
+        .setup(|app| window::create_main_window(app))
         .invoke_handler(tauri::generate_handler![
             pricing::pricing_search,
             pricing::pricing_product,
@@ -29,6 +31,8 @@ pub fn run() {
             runtime::assistant_cli_cancel,
             runtime::assistant_cli_tool_result,
             hardware::hardware_detect,
+            window::window_chrome,
+            window::app_restart,
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

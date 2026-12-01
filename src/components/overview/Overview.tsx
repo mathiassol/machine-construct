@@ -1,11 +1,12 @@
-import { Copy, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
 import { motion } from "motion/react";
-import { toast } from "sonner";
 import { LogoMark } from "@/components/brand";
 import { useCompat } from "@/components/common/BuildStatusDot";
 import { KindIcon } from "@/components/common/KindIcon";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { ContextMenu, ContextMenuContent, ContextMenuTrigger } from "@/components/ui/context-menu";
+import { BuildContextItems, BuildDropdownItems } from "@/components/common/BuildActions";
 import { budgetSummary } from "@/domain/budget";
 import { KIND_LABEL } from "@/domain/categories";
 import type { Build } from "@/domain/types";
@@ -18,13 +19,15 @@ const STATUS_TEXT = { ok: "Compatible", warning: "Check warnings", error: "Has c
 const STATUS_TONE = { ok: "text-fit", warning: "text-warn", error: "text-bad", incomplete: "text-muted-foreground" } as const;
 
 function BuildTile({ build }: { build: Build }) {
-  const { setActive, remove, duplicate } = useBuilds.getState();
+  const { setActive } = useBuilds.getState();
   const b = budgetSummary(build);
   const report = useCompat(build);
   const pct = b.target ? Math.min(100, (b.total / b.target) * 100) : 0;
   const thumbs = build.parts.filter((p) => p.image).slice(0, 5);
 
   return (
+    <ContextMenu>
+    <ContextMenuTrigger asChild>
     <div
       role="button"
       tabIndex={0}
@@ -48,19 +51,8 @@ function BuildTile({ build }: { build: Build }) {
               <MoreHorizontal className="size-4" />
             </button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
-            <DropdownMenuItem onClick={() => duplicate(build.id) && toast("Build duplicated")}>
-              <Copy className="size-4" /> Duplicate
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              className="text-bad focus:text-bad"
-              onClick={() => {
-                void remove(build.id);
-                toast(`Deleted "${build.name}"`);
-              }}
-            >
-              <Trash2 className="size-4" /> Delete
-            </DropdownMenuItem>
+          <DropdownMenuContent align="end" className="w-44" onClick={(e) => e.stopPropagation()}>
+            <BuildDropdownItems id={build.id} withOpen />
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
@@ -89,6 +81,11 @@ function BuildTile({ build }: { build: Build }) {
       </div>
       <div className={cn("mt-3 text-[12px]", STATUS_TONE[report.status])}>{build.parts.length ? STATUS_TEXT[report.status] : "Not started"}</div>
     </div>
+    </ContextMenuTrigger>
+    <ContextMenuContent className="w-44">
+      <BuildContextItems id={build.id} />
+    </ContextMenuContent>
+    </ContextMenu>
   );
 }
 

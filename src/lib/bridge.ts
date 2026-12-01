@@ -9,6 +9,8 @@ export interface Settings {
   depth?: "quick" | "balanced" | "thorough";
   theme?: "dark" | "light" | "system";
   onboarded?: boolean;
+  /** Use the operating system's title bar instead of the app's (applies after restart). */
+  nativeTitlebar?: boolean;
 }
 
 export interface Bridge {

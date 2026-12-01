@@ -38,6 +38,11 @@ interface UIState {
   wizardOpen: boolean;
   settingsOpen: boolean;
   paletteOpen: boolean;
+  /** Build waiting for delete confirmation. */
+  deleteId: string | null;
+  /** Title bar the running window uses (set at startup). */
+  chrome: { custom: boolean; platform: "windows" | "macos" | "linux" } | null;
+  askDelete(id: string | null): void;
   setTab(tab: Tab): void;
   toggleSidebar(): void;
   setChatOpen(open: boolean): void;
@@ -61,7 +66,10 @@ export const useUI = create<UIState>()((set, get) => ({
   wizardOpen: false,
   settingsOpen: false,
   paletteOpen: false,
+  deleteId: null,
+  chrome: null,
 
+  askDelete: (deleteId) => set({ deleteId }),
   setTab: (tab) => set({ tab }),
   toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
   setChatOpen: (chatOpen) => set({ chatOpen }),
