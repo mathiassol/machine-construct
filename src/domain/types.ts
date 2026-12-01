@@ -1,0 +1,245 @@
+// Shapes returned by the Rust price service (serde camelCase).
+export interface ProductSummary {
+  id: number;
+  name: string;
+  categoryId: string | null;
+  categoryPath: string[];
+  price: number | null;
+  shopCount: number;
+  image: string | null;
+}
+
+export interface Property {
+  id: string;
+  name: string;
+  kind: string;
+  unit: string | null;
+  value: unknown;
+}
+
+export interface Offer {
+  shop: string;
+  price: number;
+  priceExclShipping: number | null;
+  stock: string;
+  url: string | null;
+}
+
+export interface ProductDetail {
+  summary: ProductSummary;
+  properties: Property[];
+  offers: Offer[];
+}
+
+export interface HistoryPoint {
+  date: string;
+  price: number;
+  shop: string | null;
+}
+
+export interface SaleEvent {
+  name: string;
+  start: string;
+  end: string;
+}
+
+export type Slot =
+  | "cpu"
+  | "motherboard"
+  | "memory"
+  | "gpu"
+  | "storage"
+  | "cooler"
+  | "case"
+  | "psu"
+  | "fans"
+  | "network"
+  | "other";
+
+export type BuildKind = "gaming" | "workstation" | "server" | "nas" | "office" | "custom";
+
+export type FormFactor = "E-ATX" | "ATX" | "mATX" | "ITX" | "SSI-EEB" | "SSI-CEB";
+
+export interface NormalizedSpecs {
+  // shared
+  socket?: string;
+  formFactor?: FormFactor;
+  tdpW?: number;
+  ecc?: boolean;
+  // cpu
+  cores?: number;
+  threads?: number;
+  boostGHz?: number;
+  igpu?: boolean;
+  memoryTypes?: string[];
+  boxed?: boolean;
+  // motherboard
+  chipset?: string;
+  memoryType?: string;
+  memorySlots?: number;
+  maxMemoryGB?: number;
+  m2Slots?: number;
+  sataPorts?: number;
+  wifi?: boolean;
+  videoOut?: boolean;
+  // memory
+  capacityGB?: number;
+  modules?: number;
+  speedMTs?: number;
+  casLatency?: number;
+  registered?: boolean;
+  // gpu
+  lengthMm?: number;
+  slotsWide?: number;
+  vramGB?: number;
+  recommendedPsuW?: number;
+  // psu
+  wattage?: number;
+  psuFormat?: string;
+  efficiency?: string;
+  modular?: boolean;
+  // case
+  supportedFormFactors?: FormFactor[];
+  maxGpuLengthMm?: number;
+  maxCoolerHeightMm?: number;
+  bays35?: number;
+  bays25?: number;
+  caseType?: string;
+  // cooler
+  coolerType?: "air" | "aio";
+  coolerSockets?: string[];
+  heightMm?: number;
+  radiatorMm?: number;
+  // storage
+  driveForm?: "m2" | "2.5" | "3.5";
+  nvme?: boolean;
+  pcieGen?: number;
+  readMBs?: number;
+  writeMBs?: number;
+  randomReadIops?: number;
+  randomWriteIops?: number;
+  dram?: boolean;
+  flashType?: string;
+  tbw?: number;
+  rpm?: number;
+  recording?: string;
+}
+
+export interface BuildPart {
+  uid: string;
+  slot: Slot;
+  productId: number;
+  name: string;
+  image: string | null;
+  price: number | null;
+  shopCount: number;
+  bestShop?: string | null;
+  bestUrl?: string | null;
+  inStock?: boolean | null;
+  specs: NormalizedSpecs;
+  quantity: number;
+  addedBy: "user" | "assistant";
+  reason?: string;
+  addedAt: string;
+}
+
+export interface TargetSpec {
+  id: string;
+  text: string;
+  slot?: Slot;
+  priority: "must" | "prefer";
+  source: "user" | "assistant";
+}
+
+export interface Note {
+  id: string;
+  text: string;
+  slot?: Slot;
+  source: "user" | "assistant";
+  createdAt: string;
+}
+
+export interface Budget {
+  target: number;
+  max?: number;
+  flexibility: "strict" | "flexible" | "open";
+  allocation?: Partial<Record<Slot, number>>;
+}
+
+export type VisualType =
+  | "price_forecast"
+  | "price_compare"
+  | "comparison_table"
+  | "options"
+  | "budget_breakdown"
+  | "power_budget"
+  | "fit_check"
+  | "spec_radar"
+  | "insight_cards"
+  | "buy_timeline"
+  | "bar_chart";
+
+export interface Visual {
+  id: string;
+  type: VisualType;
+  title: string;
+  data: unknown;
+  createdAt: string;
+  by: "user" | "assistant";
+}
+
+export type ActivityKind =
+  | "search"
+  | "details"
+  | "add"
+  | "remove"
+  | "compat"
+  | "price"
+  | "visual"
+  | "web"
+  | "note"
+  | "target"
+  | "budget"
+  | "specs"
+  | "think";
+
+export interface Activity {
+  id: string;
+  kind: ActivityKind;
+  label: string;
+  detail?: string;
+  status: "running" | "done" | "error";
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  activity?: Activity[];
+  suggestions?: string[];
+  error?: { kind: "auth" | "error" | "refusal"; message: string };
+  hidden?: boolean;
+  createdAt: string;
+}
+
+export interface Conversation {
+  /** Raw API message params, kept verbatim so thinking/compaction blocks round-trip. */
+  api: unknown[];
+  display: ChatMessage[];
+}
+
+export interface Build {
+  schemaVersion: 1;
+  id: string;
+  name: string;
+  kind: BuildKind;
+  useCase: string;
+  budget: Budget;
+  targets: TargetSpec[];
+  notes: Note[];
+  parts: BuildPart[];
+  visuals: Visual[];
+  conversation: Conversation;
+  createdAt: string;
+  updatedAt: string;
+}

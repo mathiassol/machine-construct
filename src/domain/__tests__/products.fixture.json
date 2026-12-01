@@ -1,0 +1,2303 @@
+{
+ "cpu": {
+  "name": "AMD Ryzen 7 9800X3D 4.7GHz Socket AM5 Eske",
+  "properties": [
+   {
+    "id": "197",
+    "name": "Lanseringsår",
+    "kind": "string",
+    "unit": null,
+    "value": "2024"
+   },
+   {
+    "id": "583",
+    "name": "64-bits prosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "800",
+    "name": "I eske",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "801",
+    "name": "CPU-type",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD Ryzen 7 9000-serien"
+   },
+   {
+    "id": "803",
+    "name": "L2-cache (totalt)",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 8
+   },
+   {
+    "id": "804",
+    "name": "Prosessorlitografi (nm)",
+    "kind": "string",
+    "unit": null,
+    "value": "4"
+   },
+   {
+    "id": "806",
+    "name": "Kontakt",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD Sokkel AM5"
+   },
+   {
+    "id": "1094",
+    "name": "Klokkefrekvens",
+    "kind": "decimal",
+    "unit": "GHz",
+    "value": 4.7
+   },
+   {
+    "id": "1126",
+    "name": "Termisk designeffekt (TDP)",
+    "kind": "decimal",
+    "unit": "W",
+    "value": 120
+   },
+   {
+    "id": "1176",
+    "name": "ECC",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "5681",
+    "name": "PCI Express-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "5.0"
+   },
+   {
+    "id": "7405",
+    "name": "L3 cache (totalt)",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 104
+   },
+   {
+    "id": "8065",
+    "name": "Antall tråder",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 16
+   },
+   {
+    "id": "8230",
+    "name": "Maks frekvens",
+    "kind": "decimal",
+    "unit": "GHz",
+    "value": 5.2
+   },
+   {
+    "id": "8403",
+    "name": "Integrert grafikkprosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "10651",
+    "name": "Grafikkprosessor",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD Radeon-grafikk"
+   },
+   {
+    "id": "10652",
+    "name": "Frekvens (turbo)",
+    "kind": "decimal",
+    "unit": "MHz",
+    "value": 5200
+   },
+   {
+    "id": "24720",
+    "name": "Antall kjerner",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 8
+   },
+   {
+    "id": "62256",
+    "name": "Turbo frekvens",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "98759",
+    "name": "Maks. antal PCI Express-baner",
+    "kind": "string",
+    "unit": null,
+    "value": "28"
+   },
+   {
+    "id": "118173",
+    "name": "Støttede minnetyper",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DDR5"
+    ]
+   },
+   {
+    "id": "118203",
+    "name": "Minnekanaler",
+    "kind": "string",
+    "unit": null,
+    "value": "Dobbel"
+   },
+   {
+    "id": "118205",
+    "name": "Maksimalt minne",
+    "kind": "decimal",
+    "unit": "GB",
+    "value": 192
+   }
+  ]
+ },
+ "cpu_intel": {
+  "name": "Intel Core Ultra 7 265K 3,9GHz Socket 1851 Eske",
+  "properties": [
+   {
+    "id": "197",
+    "name": "Lanseringsår",
+    "kind": "string",
+    "unit": null,
+    "value": "2024"
+   },
+   {
+    "id": "583",
+    "name": "64-bits prosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "800",
+    "name": "I eske",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "803",
+    "name": "L2-cache (totalt)",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 60
+   },
+   {
+    "id": "804",
+    "name": "Prosessorlitografi (nm)",
+    "kind": "string",
+    "unit": null,
+    "value": "3"
+   },
+   {
+    "id": "806",
+    "name": "Kontakt",
+    "kind": "string",
+    "unit": null,
+    "value": "Intel Sokkel 1851"
+   },
+   {
+    "id": "1094",
+    "name": "Klokkefrekvens",
+    "kind": "decimal",
+    "unit": "GHz",
+    "value": 3.9
+   },
+   {
+    "id": "1126",
+    "name": "Termisk designeffekt (TDP)",
+    "kind": "decimal",
+    "unit": "W",
+    "value": 125
+   },
+   {
+    "id": "1176",
+    "name": "ECC",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4749",
+    "name": "Instruksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "MMX",
+     "SSE",
+     "SSE2",
+     "SSE3",
+     "SSSE3",
+     "SSE4.1",
+     "SSE4.2",
+     "AVX",
+     "AES-NI",
+     "AVX2",
+     "FMA3",
+     "ABM",
+     "BMI1",
+     "BMI2",
+     "F16C",
+     "AVX-VNNI",
+     "EIST",
+     "VT-x",
+     "RdRand",
+     "DLBoost 3.0",
+     "Intel 64",
+     "VT-d",
+     "TXT",
+     "ADX",
+     "vPro",
+     "TBT 2.0",
+     "SHA",
+     "XD-bit",
+     "CLMUL"
+    ]
+   },
+   {
+    "id": "7405",
+    "name": "L3 cache (totalt)",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 30
+   },
+   {
+    "id": "8065",
+    "name": "Antall tråder",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 20
+   },
+   {
+    "id": "8131",
+    "name": "Turbo Boost/Kjerne",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "8225",
+    "name": "Virtualisering",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "8226",
+    "name": "Dynamisk frekvensjustering",
+    "kind": "string",
+    "unit": null,
+    "value": "Intel SpeedStep"
+   },
+   {
+    "id": "8230",
+    "name": "Maks frekvens",
+    "kind": "decimal",
+    "unit": "GHz",
+    "value": 5.5
+   },
+   {
+    "id": "8231",
+    "name": "Tekniktype",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Intel VT-x",
+     "Intel VT-d",
+     "Intel EPT"
+    ]
+   },
+   {
+    "id": "8403",
+    "name": "Integrert grafikkprosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "10652",
+    "name": "Frekvens (turbo)",
+    "kind": "decimal",
+    "unit": "MHz",
+    "value": 5500
+   },
+   {
+    "id": "24720",
+    "name": "Antall kjerner",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 20
+   },
+   {
+    "id": "98759",
+    "name": "Maks. antal PCI Express-baner",
+    "kind": "string",
+    "unit": null,
+    "value": "24"
+   },
+   {
+    "id": "118173",
+    "name": "Støttede minnetyper",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DDR5"
+    ]
+   },
+   {
+    "id": "118203",
+    "name": "Minnekanaler",
+    "kind": "string",
+    "unit": null,
+    "value": "Dobbel"
+   },
+   {
+    "id": "118205",
+    "name": "Maksimalt minne",
+    "kind": "decimal",
+    "unit": "GB",
+    "value": 192
+   }
+  ]
+ },
+ "motherboard": {
+  "name": "Gigabyte B650 EAGLE AX",
+  "properties": [
+   {
+    "id": "34",
+    "name": "Antall HDMI-utganger",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "574",
+    "name": "Formfaktor",
+    "kind": "string",
+    "unit": null,
+    "value": "ATX"
+   },
+   {
+    "id": "585",
+    "name": "Minneplasser",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 4
+   },
+   {
+    "id": "586",
+    "name": "Maksimal minnekapasitet",
+    "kind": "decimal",
+    "unit": "GB",
+    "value": 256
+   },
+   {
+    "id": "587",
+    "name": "PCIe Express x16",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "593",
+    "name": "Integrert lydkort",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "595",
+    "name": "RAID-kontroller",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "608",
+    "name": "Antall SATA-porter",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 4
+   },
+   {
+    "id": "610",
+    "name": "ECC-støtte",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "615",
+    "name": "Chipset",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD  B650"
+   },
+   {
+    "id": "783",
+    "name": "Kontakt",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD Sokkel AM5"
+   },
+   {
+    "id": "2584",
+    "name": "HDMI-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "2.1"
+   },
+   {
+    "id": "2815",
+    "name": "Minnetype",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DDR5"
+    ]
+   },
+   {
+    "id": "3815",
+    "name": "Bluetooth-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "5.3"
+   },
+   {
+    "id": "3816",
+    "name": "Bluetooth",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4399",
+    "name": "Hodetelefonutgang",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4468",
+    "name": "Trådløst nettverk (Wi-Fi)",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "4469",
+    "name": "Trådløs nettverksstandard (IEEE 802.11)",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "802.11a",
+     "802.11b",
+     "802.11g",
+     "802.11n (Wi-Fi 4)",
+     "802.11ac (Wi-Fi 5)",
+     "802.11ax (Wi-Fi 6)",
+     "802.11ax (Wi-Fi 6E)"
+    ]
+   },
+   {
+    "id": "4473",
+    "name": "Ethernet-tilkobling (RJ45)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4505",
+    "name": "Integrert prosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "4803",
+    "name": "SATA (Serial ATA)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4914",
+    "name": "USB-kontakt",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "5681",
+    "name": "PCI Express-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "5.0"
+   },
+   {
+    "id": "6231",
+    "name": "Lydkort Chip",
+    "kind": "string",
+    "unit": null,
+    "value": "Realtek ALC897"
+   },
+   {
+    "id": "7093",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 305
+   },
+   {
+    "id": "7094",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 244
+   },
+   {
+    "id": "7600",
+    "name": "Nettverkskrets",
+    "kind": "string",
+    "unit": null,
+    "value": "Realtek RTL8111H"
+   },
+   {
+    "id": "8412",
+    "name": "DisplayPort-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "1.4"
+   },
+   {
+    "id": "8413",
+    "name": "USB 2.0",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 6
+   },
+   {
+    "id": "11494",
+    "name": "Typ av RAID",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "RAID 0",
+     "RAID 1",
+     "RAID 10"
+    ]
+   },
+   {
+    "id": "11706",
+    "name": "M.2",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "31492",
+    "name": "USB 3.2 Gen 2 (10 Gbit/s)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "94940",
+    "name": "Viftetilkobling kabinett",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 3
+   },
+   {
+    "id": "98564",
+    "name": "Minnemodul",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DIMM"
+    ]
+   }
+  ]
+ },
+ "motherboard_itx": {
+  "name": "Gigabyte B650I AX",
+  "properties": [
+   {
+    "id": "34",
+    "name": "Antall HDMI-utganger",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "197",
+    "name": "Lanseringsår",
+    "kind": "string",
+    "unit": null,
+    "value": "2024"
+   },
+   {
+    "id": "542",
+    "name": "Nedkjøling",
+    "kind": "string",
+    "unit": null,
+    "value": "Passiv"
+   },
+   {
+    "id": "574",
+    "name": "Formfaktor",
+    "kind": "string",
+    "unit": null,
+    "value": "Mini-ITX"
+   },
+   {
+    "id": "575",
+    "name": "Antall prosessorplasser",
+    "kind": "string",
+    "unit": null,
+    "value": "En"
+   },
+   {
+    "id": "585",
+    "name": "Minneplasser",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "586",
+    "name": "Maksimal minnekapasitet",
+    "kind": "decimal",
+    "unit": "GB",
+    "value": 128
+   },
+   {
+    "id": "587",
+    "name": "PCIe Express x16",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "588",
+    "name": "PCIe Express x1",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "590",
+    "name": "PCI",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "592",
+    "name": "Integrert grafikkort",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "593",
+    "name": "Integrert lydkort",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "595",
+    "name": "RAID-kontroller",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "600",
+    "name": "Mikrofoninngang",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "603",
+    "name": "Antall Ethernet-tilkoblinger",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "608",
+    "name": "Antall SATA-porter",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "610",
+    "name": "ECC-støtte",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "615",
+    "name": "Chipset",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD  B650"
+   },
+   {
+    "id": "783",
+    "name": "Kontakt",
+    "kind": "string",
+    "unit": null,
+    "value": "AMD Sokkel AM5"
+   },
+   {
+    "id": "1240",
+    "name": "PCIe Express x4",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "2207",
+    "name": "PCIe Express x8",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "2584",
+    "name": "HDMI-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "2.1"
+   },
+   {
+    "id": "2815",
+    "name": "Minnetype",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DDR5"
+    ]
+   },
+   {
+    "id": "3815",
+    "name": "Bluetooth-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "5.3"
+   },
+   {
+    "id": "3816",
+    "name": "Bluetooth",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4399",
+    "name": "Hodetelefonutgang",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4468",
+    "name": "Trådløst nettverk (Wi-Fi)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4469",
+    "name": "Trådløs nettverksstandard (IEEE 802.11)",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "802.11a",
+     "802.11b",
+     "802.11g",
+     "802.11n (Wi-Fi 4)",
+     "802.11ac (Wi-Fi 5)",
+     "802.11ax (Wi-Fi 6E)"
+    ]
+   },
+   {
+    "id": "4472",
+    "name": "Maks Ethernet-hastighet",
+    "kind": "string",
+    "unit": null,
+    "value": "2,5 Gbit/s"
+   },
+   {
+    "id": "4473",
+    "name": "Ethernet-tilkobling (RJ45)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4505",
+    "name": "Integrert prosessor",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "4803",
+    "name": "SATA (Serial ATA)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4914",
+    "name": "USB-kontakt",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "5681",
+    "name": "PCI Express-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "4.0"
+   },
+   {
+    "id": "6231",
+    "name": "Lydkort Chip",
+    "kind": "string",
+    "unit": null,
+    "value": "Realtek ALC897"
+   },
+   {
+    "id": "7093",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 170
+   },
+   {
+    "id": "7094",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 170
+   },
+   {
+    "id": "7600",
+    "name": "Nettverkskrets",
+    "kind": "string",
+    "unit": null,
+    "value": "Realtek RTL8125B"
+   },
+   {
+    "id": "7607",
+    "name": "Minnehastighet",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DDR5-6200",
+     "DDR5-6400",
+     "DDR5-6000",
+     "DDR5-4800",
+     "DDR5-5200",
+     "DDR5-5600",
+     "DDR5-4400"
+    ]
+   },
+   {
+    "id": "8239",
+    "name": "Støtte for flere skjermkort",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "8411",
+    "name": "DisplayPort",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "8412",
+    "name": "DisplayPort-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "1.4"
+   },
+   {
+    "id": "8413",
+    "name": "USB 2.0",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 3
+   },
+   {
+    "id": "8414",
+    "name": "USB 3.1 Gen 1 (5 Gbps)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "11494",
+    "name": "Typ av RAID",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "RAID 0",
+     "RAID 1"
+    ]
+   },
+   {
+    "id": "11706",
+    "name": "M.2",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "31492",
+    "name": "USB 3.2 Gen 2 (10 Gbit/s)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "33250",
+    "name": "Type USB-kontakt",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "USB (Typ A)",
+     "USB (Typ C)"
+    ]
+   },
+   {
+    "id": "52926",
+    "name": "U.2",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "94940",
+    "name": "Viftetilkobling kabinett",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "98564",
+    "name": "Minnemodul",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "DIMM"
+    ]
+   },
+   {
+    "id": "101809",
+    "name": "Maks SATA-hastighet",
+    "kind": "string",
+    "unit": null,
+    "value": "6 Gb/s"
+   },
+   {
+    "id": "107999",
+    "name": "Maksimal RAM-frekvens",
+    "kind": "string",
+    "unit": null,
+    "value": "6400"
+   },
+   {
+    "id": "113771",
+    "name": "M.2 PCIe Gen5",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "113772",
+    "name": "M.2 PCIe Gen4",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   }
+  ]
+ },
+ "memory": {
+  "name": "Corsair Vengeance DDR5 6000MHz 32GB (CMK32GX5M2B6000Z38)",
+  "properties": [
+   {
+    "id": "1170",
+    "name": "Minnehastighet",
+    "kind": "string",
+    "unit": null,
+    "value": "PC5-48000/6000MHz"
+   },
+   {
+    "id": "1171",
+    "name": "Minnetype",
+    "kind": "string",
+    "unit": null,
+    "value": "DDR5"
+   },
+   {
+    "id": "1172",
+    "name": "CAS-latens",
+    "kind": "decimal",
+    "unit": null,
+    "value": 38
+   },
+   {
+    "id": "1173",
+    "name": "Latens - tRP",
+    "kind": "decimal",
+    "unit": null,
+    "value": 38
+   },
+   {
+    "id": "1174",
+    "name": "Timing - tRCD",
+    "kind": "decimal",
+    "unit": null,
+    "value": 38
+   },
+   {
+    "id": "1175",
+    "name": "Timing - tRAS",
+    "kind": "decimal",
+    "unit": null,
+    "value": 76
+   },
+   {
+    "id": "1176",
+    "name": "ECC",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "1180",
+    "name": "Spenning",
+    "kind": "decimal",
+    "unit": "V",
+    "value": 1.35
+   },
+   {
+    "id": "1181",
+    "name": "Antall moduler",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "1199",
+    "name": "Pris/GB",
+    "kind": "decimal",
+    "unit": null,
+    "value": 196.53
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Innebygd LED-belysning"
+    ]
+   },
+   {
+    "id": "6019",
+    "name": "Kapasitet per modul",
+    "kind": "string",
+    "unit": null,
+    "value": "16GB"
+   },
+   {
+    "id": "95336",
+    "name": "Lagringskapasitet",
+    "kind": "integer",
+    "unit": "GB",
+    "value": 32
+   },
+   {
+    "id": "119916",
+    "name": "Intel Extreme Memory Profile (XMP)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "119917",
+    "name": "AMD utvidede profiler for overklokking (EXPO)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   }
+  ]
+ },
+ "memory_ddr4": {
+  "name": "Kingston FURY Beast RGB 32GB DDR4 RAM 3200MHz DIMM 288-pin Icke ECC CL16 (KF432C",
+  "properties": [
+   {
+    "id": "1170",
+    "name": "Minnehastighet",
+    "kind": "string",
+    "unit": null,
+    "value": "PC25600/3200MHz"
+   },
+   {
+    "id": "1171",
+    "name": "Minnetype",
+    "kind": "string",
+    "unit": null,
+    "value": "DDR4"
+   },
+   {
+    "id": "1172",
+    "name": "CAS-latens",
+    "kind": "decimal",
+    "unit": null,
+    "value": 16
+   },
+   {
+    "id": "1175",
+    "name": "Timing - tRAS",
+    "kind": "decimal",
+    "unit": null,
+    "value": 32
+   },
+   {
+    "id": "1176",
+    "name": "ECC",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "1180",
+    "name": "Spenning",
+    "kind": "decimal",
+    "unit": "V",
+    "value": 1.35
+   },
+   {
+    "id": "1181",
+    "name": "Antall moduler",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "1199",
+    "name": "Pris/GB",
+    "kind": "decimal",
+    "unit": null,
+    "value": 121.59
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Innebygd LED-belysning"
+    ]
+   },
+   {
+    "id": "6019",
+    "name": "Kapasitet per modul",
+    "kind": "string",
+    "unit": null,
+    "value": "32GB"
+   },
+   {
+    "id": "95336",
+    "name": "Lagringskapasitet",
+    "kind": "integer",
+    "unit": "GB",
+    "value": 32
+   },
+   {
+    "id": "119916",
+    "name": "Intel Extreme Memory Profile (XMP)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   }
+  ]
+ },
+ "gpu": {
+  "name": "Gigabyte GeForce RTX 5070 Ti WINDFORCE OC SFF 16GB",
+  "properties": [
+   {
+    "id": "34",
+    "name": "Antall HDMI-utganger",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 1
+   },
+   {
+    "id": "531",
+    "name": "Minnetype",
+    "kind": "string",
+    "unit": null,
+    "value": "GDDR7"
+   },
+   {
+    "id": "538",
+    "name": "Prosessorhastighet",
+    "kind": "decimal",
+    "unit": "MHz",
+    "value": 2300
+   },
+   {
+    "id": "539",
+    "name": "Minnehastighet (Effektiv frekvens)",
+    "kind": "decimal",
+    "unit": "MHz",
+    "value": 28000
+   },
+   {
+    "id": "544",
+    "name": "Maks oppløsning",
+    "kind": "string",
+    "unit": null,
+    "value": "7680x4320 (8K Ultra HD)"
+   },
+   {
+    "id": "546",
+    "name": "Maksimalt antall skjermer som støttes",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 4
+   },
+   {
+    "id": "550",
+    "name": "Minnegrensesnitt",
+    "kind": "string",
+    "unit": null,
+    "value": "256"
+   },
+   {
+    "id": "551",
+    "name": "DirectX",
+    "kind": "string",
+    "unit": null,
+    "value": "12 Ultimate"
+   },
+   {
+    "id": "556",
+    "name": "Minnebåndbredde",
+    "kind": "decimal",
+    "unit": "GB/s",
+    "value": 28
+   },
+   {
+    "id": "2584",
+    "name": "HDMI-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "2.1b"
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "VR-ready"
+    ]
+   },
+   {
+    "id": "3736",
+    "name": "Fabrikkoverklokket",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "3938",
+    "name": "HDMI",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4104",
+    "name": "Kjøling",
+    "kind": "string",
+    "unit": null,
+    "value": "Luftkjøling"
+   },
+   {
+    "id": "4162",
+    "name": "PCI Express-kanaler",
+    "kind": "string",
+    "unit": null,
+    "value": "x16"
+   },
+   {
+    "id": "4924",
+    "name": "Farge",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Sort"
+    ]
+   },
+   {
+    "id": "5465",
+    "name": "Antall DisplayPort-utganger",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 3
+   },
+   {
+    "id": "6716",
+    "name": "Minnekapasitet",
+    "kind": "string",
+    "unit": null,
+    "value": "16GB"
+   },
+   {
+    "id": "7152",
+    "name": "Lengde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 304
+   },
+   {
+    "id": "7934",
+    "name": "PCI Express-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "PCI-E 5.0"
+   },
+   {
+    "id": "8340",
+    "name": "Antall slots",
+    "kind": "decimal",
+    "unit": "stk",
+    "value": 2.5
+   },
+   {
+    "id": "8411",
+    "name": "DisplayPort",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "8412",
+    "name": "DisplayPort-versjon",
+    "kind": "string",
+    "unit": null,
+    "value": "2.1a"
+   },
+   {
+    "id": "102330",
+    "name": "Type synkronisering",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Nvidia G-SYNC"
+    ]
+   },
+   {
+    "id": "103551",
+    "name": "Produsent av brikkesett",
+    "kind": "string",
+    "unit": null,
+    "value": "NVIDIA GeForce"
+   },
+   {
+    "id": "105939",
+    "name": "Nøkkelord",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "rtx 5070 ti 16g"
+    ]
+   },
+   {
+    "id": "114854",
+    "name": "Grafikprocessor",
+    "kind": "string",
+    "unit": null,
+    "value": "NVIDIA GeForce RTX 5070 Ti"
+   },
+   {
+    "id": "116349",
+    "name": "Påkrevd strømforsyning",
+    "kind": "integer",
+    "unit": "W",
+    "value": 750
+   },
+   {
+    "id": "118115",
+    "name": "Minnehastighet",
+    "kind": "decimal",
+    "unit": "Gbit/s",
+    "value": 28
+   },
+   {
+    "id": "119704",
+    "name": "Optimalisert for",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Gaming",
+     "AI og maskinlæring"
+    ]
+   }
+  ]
+ },
+ "case": {
+  "name": "Corsair Frame 4000D RS ARGB Airflow",
+  "properties": [
+   {
+    "id": "17",
+    "name": "Produktvekt",
+    "kind": "decimal",
+    "unit": "kg",
+    "value": 10.4
+   },
+   {
+    "id": "773",
+    "name": "PSU-format",
+    "kind": "string",
+    "unit": null,
+    "value": "ATX"
+   },
+   {
+    "id": "816",
+    "name": "Type kabinett",
+    "kind": "string",
+    "unit": null,
+    "value": "Miditower"
+   },
+   {
+    "id": "836",
+    "name": "Fronttilkoblinger",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Audio",
+     "USB 3.0"
+    ]
+   },
+   {
+    "id": "839",
+    "name": "Medfølgende nettagregat",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "851",
+    "name": "3,5 plasser (Eksterne/synlige)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "853",
+    "name": "5,25 plasser (Eksterne/synlige)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "968",
+    "name": "Hovedkort som støttes",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "ATX",
+     "Micro-ATX",
+     "Mini-ITX",
+     "Utvidet ATX (E-ATX)"
+    ]
+   },
+   {
+    "id": "1426",
+    "name": "Høyde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 486
+   },
+   {
+    "id": "1427",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 490
+   },
+   {
+    "id": "1428",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 239
+   },
+   {
+    "id": "1450",
+    "name": "2,5 plasser (Interne/skjulte)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "2797",
+    "name": "Materiale",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Glas",
+     "Plast",
+     "Stål"
+    ]
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Støvfilter",
+     "RGB LED-lys (flerfarget)",
+     "ARGB LED-lys (flerfarget)",
+     "Sidevindu"
+    ]
+   },
+   {
+    "id": "4924",
+    "name": "Farge",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Sort",
+     "Transparent"
+    ]
+   },
+   {
+    "id": "8413",
+    "name": "USB 2.0",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "8414",
+    "name": "USB 3.1 Gen 1 (5 Gbps)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "31492",
+    "name": "USB 3.2 Gen 2 (10 Gbit/s)",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 0
+   },
+   {
+    "id": "50231",
+    "name": "Maks GPU-lengde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 370
+   },
+   {
+    "id": "52500",
+    "name": "Maksimal høyde CPU-kjøler",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 170
+   },
+   {
+    "id": "105939",
+    "name": "Nøkkelord",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "ATX PC-kabinett"
+    ]
+   }
+  ]
+ },
+ "cooler": {
+  "name": "Noctua NH-D15 G2 LBC",
+  "properties": [
+   {
+    "id": "559",
+    "name": "Typ",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "CPU-kjøler"
+    ]
+   },
+   {
+    "id": "989",
+    "name": "Medfølgende vifter",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   },
+   {
+    "id": "1105",
+    "name": "Kontakt",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "1156",
+     "1155",
+     "1700",
+     "AM5"
+    ]
+   },
+   {
+    "id": "1660",
+    "name": "Viftestørrelse",
+    "kind": "integer",
+    "unit": "mm",
+    "value": 140
+   },
+   {
+    "id": "2797",
+    "name": "Materiale",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Aluminium",
+     "Kobber"
+    ]
+   },
+   {
+    "id": "4205",
+    "name": "Varmeledninger",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4319",
+    "name": "Aktiv kjøling (vifte)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "5083",
+    "name": "Antall hardiskplasser",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 2
+   }
+  ]
+ },
+ "aio": {
+  "name": "Arctic Liquid Freezer III Pro 360 (3x120mm)",
+  "properties": [
+   {
+    "id": "17",
+    "name": "Produktvekt",
+    "kind": "decimal",
+    "unit": "kg",
+    "value": 1723
+   },
+   {
+    "id": "989",
+    "name": "Medfølgende vifter",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 3
+   },
+   {
+    "id": "1105",
+    "name": "Kontakt",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "1151",
+     "AM4",
+     "1200",
+     "1700",
+     "AM5"
+    ]
+   },
+   {
+    "id": "1426",
+    "name": "Høyde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 38
+   },
+   {
+    "id": "1427",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 120
+   },
+   {
+    "id": "1428",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 398
+   },
+   {
+    "id": "1660",
+    "name": "Viftestørrelse",
+    "kind": "integer",
+    "unit": "mm",
+    "value": 120
+   },
+   {
+    "id": "2797",
+    "name": "Materiale",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Aluminium",
+     "Plast",
+     "Kobber"
+    ]
+   },
+   {
+    "id": "3336",
+    "name": "Typ",
+    "kind": "string",
+    "unit": null,
+    "value": "Komplette system"
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "Inkludert pumpe"
+    ]
+   },
+   {
+    "id": "4003",
+    "name": "Lyseffekter",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "4247",
+    "name": "Plassering",
+    "kind": "string",
+    "unit": null,
+    "value": "Intern"
+   },
+   {
+    "id": "4248",
+    "name": "Inkludert vannblokk",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "CPU"
+    ]
+   },
+   {
+    "id": "4254",
+    "name": "Kjølt komponent",
+    "kind": "string",
+    "unit": null,
+    "value": "Prosessor"
+   },
+   {
+    "id": "4319",
+    "name": "Aktiv kjøling (vifte)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "11299",
+    "name": "Antall vifteplasser",
+    "kind": "integer",
+    "unit": "stk",
+    "value": 3
+   },
+   {
+    "id": "103251",
+    "name": "Slangelengde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 450
+   }
+  ]
+ },
+ "psu": {
+  "name": "Corsair RM850e (2026) ATX 3.1 850W 80 PLUS Platinum",
+  "properties": [
+   {
+    "id": "773",
+    "name": "PSU-format",
+    "kind": "string",
+    "unit": null,
+    "value": "ATX"
+   },
+   {
+    "id": "774",
+    "name": "Effekt",
+    "kind": "decimal",
+    "unit": "W",
+    "value": 850
+   },
+   {
+    "id": "1426",
+    "name": "Høyde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 86
+   },
+   {
+    "id": "1428",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 150
+   },
+   {
+    "id": "1660",
+    "name": "Viftestørrelse",
+    "kind": "integer",
+    "unit": "mm",
+    "value": 120
+   },
+   {
+    "id": "1878",
+    "name": "Strømstyrke 5V",
+    "kind": "decimal",
+    "unit": "A",
+    "value": 20
+   },
+   {
+    "id": "1879",
+    "name": "Strømstyrke 3,3V",
+    "kind": "decimal",
+    "unit": "A",
+    "value": 20
+   },
+   {
+    "id": "1881",
+    "name": "Strømstyrke 5Vsb",
+    "kind": "decimal",
+    "unit": "A",
+    "value": 3
+   },
+   {
+    "id": "4319",
+    "name": "Aktiv kjøling (vifte)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "4570",
+    "name": "Total strømstyrke 12V",
+    "kind": "decimal",
+    "unit": "A",
+    "value": 70.8
+   },
+   {
+    "id": "5620",
+    "name": "80-plus-sertifisering",
+    "kind": "string",
+    "unit": null,
+    "value": "Gull"
+   },
+   {
+    "id": "5621",
+    "name": "Effektivitet",
+    "kind": "decimal",
+    "unit": "%",
+    "value": 91
+   },
+   {
+    "id": "11322",
+    "name": "Halvpassiv (passiv ved lav effektivitet)",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "11791",
+    "name": "Versjon (ATX)",
+    "kind": "string",
+    "unit": null,
+    "value": "ATX 3.1"
+   },
+   {
+    "id": "11793",
+    "name": "EPS12V",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "118184",
+    "name": "Kombinert effekt (+12V)",
+    "kind": "integer",
+    "unit": "W",
+    "value": 850
+   },
+   {
+    "id": "118185",
+    "name": "Kombinert effekt (+3,3V)",
+    "kind": "integer",
+    "unit": "W",
+    "value": 150
+   },
+   {
+    "id": "118186",
+    "name": "Kombinert effekt (+5V)",
+    "kind": "integer",
+    "unit": "W",
+    "value": 150
+   },
+   {
+    "id": "118187",
+    "name": "Kombinert effekt (+5Vsb)",
+    "kind": "integer",
+    "unit": "W",
+    "value": 15
+   },
+   {
+    "id": "118188",
+    "name": "CPU-strømkontakt",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "4+4-stifts (8-stifts)"
+    ]
+   },
+   {
+    "id": "118212",
+    "name": "Hovedkortets strømkontakt",
+    "kind": "string",
+    "unit": null,
+    "value": "24-stifts"
+   },
+   {
+    "id": "118216",
+    "name": "PCIe-strømkontakter",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "12+4-pins (16-pins)"
+    ]
+   }
+  ]
+ },
+ "ssd": {
+  "name": "Samsung 990 PRO PCIe 4.0 NVMe M.2 SSD 2TB",
+  "properties": [
+   {
+    "id": "81",
+    "name": "Produktvekt",
+    "kind": "decimal",
+    "unit": "g",
+    "value": 9
+   },
+   {
+    "id": "775",
+    "name": "Formfaktor",
+    "kind": "string",
+    "unit": null,
+    "value": "M.2-kort"
+   },
+   {
+    "id": "778",
+    "name": "Cache-størrelse",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 2048
+   },
+   {
+    "id": "780",
+    "name": "Grensesnitt",
+    "kind": "string",
+    "unit": null,
+    "value": "PCIe Gen4 x4 NVMe"
+   },
+   {
+    "id": "782",
+    "name": "Tilkobling",
+    "kind": "string",
+    "unit": null,
+    "value": "M.2"
+   },
+   {
+    "id": "1426",
+    "name": "Høyde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 2.3
+   },
+   {
+    "id": "1427",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 2.3
+   },
+   {
+    "id": "1428",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 80
+   },
+   {
+    "id": "2738",
+    "name": "Lesehastighet (Maksimalt)",
+    "kind": "integer",
+    "unit": "MB/s",
+    "value": 7450
+   },
+   {
+    "id": "2739",
+    "name": "Skrivehastighet (Maksimalt)",
+    "kind": "integer",
+    "unit": "MB/s",
+    "value": 6900
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "TRIM-støtte",
+     "SED/FDE (diskkryptering)"
+    ]
+   },
+   {
+    "id": "6062",
+    "name": "Flashminnetype",
+    "kind": "string",
+    "unit": null,
+    "value": "TLC"
+   },
+   {
+    "id": "7059",
+    "name": "Cache",
+    "kind": "boolean",
+    "unit": null,
+    "value": true
+   },
+   {
+    "id": "10392",
+    "name": "Tilfeldig lesing 4KB",
+    "kind": "integer",
+    "unit": "IOPS",
+    "value": 1400000
+   },
+   {
+    "id": "10393",
+    "name": "Tilfeldig skriving 4KB",
+    "kind": "integer",
+    "unit": "IOPS",
+    "value": 1550000
+   },
+   {
+    "id": "36303",
+    "name": "M.2 formfaktor",
+    "kind": "string",
+    "unit": null,
+    "value": "M.2 Type 2280"
+   },
+   {
+    "id": "39619",
+    "name": "TBW (skrevet terabyte)",
+    "kind": "integer",
+    "unit": null,
+    "value": 1200
+   },
+   {
+    "id": "64013",
+    "name": "Lagringskapasitet",
+    "kind": "decimal",
+    "unit": "TB",
+    "value": 2
+   },
+   {
+    "id": "64014",
+    "name": "Pris/TB",
+    "kind": "decimal",
+    "unit": null,
+    "value": 2573
+   }
+  ]
+ },
+ "hdd": {
+  "name": "Seagate IronWolf ST8000VN004 256MB 8TB",
+  "properties": [
+   {
+    "id": "651",
+    "name": "Strømforbruk standby/hvilemodus",
+    "kind": "decimal",
+    "unit": "W",
+    "value": 0.6
+   },
+   {
+    "id": "775",
+    "name": "Formfaktor",
+    "kind": "string",
+    "unit": null,
+    "value": "3.5 tommer"
+   },
+   {
+    "id": "776",
+    "name": "Rotasjonshastighet",
+    "kind": "string",
+    "unit": null,
+    "value": "7200"
+   },
+   {
+    "id": "778",
+    "name": "Cache-størrelse",
+    "kind": "decimal",
+    "unit": "MB",
+    "value": 256
+   },
+   {
+    "id": "779",
+    "name": "Intern overføringshastighet",
+    "kind": "decimal",
+    "unit": "MB/s",
+    "value": 200
+   },
+   {
+    "id": "780",
+    "name": "Grensesnitt",
+    "kind": "string",
+    "unit": null,
+    "value": "SATA III (6Gb/s)"
+   },
+   {
+    "id": "782",
+    "name": "Tilkobling",
+    "kind": "string",
+    "unit": null,
+    "value": "S-ATA"
+   },
+   {
+    "id": "1426",
+    "name": "Høyde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 26.11
+   },
+   {
+    "id": "1427",
+    "name": "Dybde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 146.99
+   },
+   {
+    "id": "1428",
+    "name": "Bredde",
+    "kind": "decimal",
+    "unit": "mm",
+    "value": 101.85
+   },
+   {
+    "id": "1458",
+    "name": "Antall plater",
+    "kind": "string",
+    "unit": null,
+    "value": "5"
+   },
+   {
+    "id": "3211",
+    "name": "Hybrid-disk (SSHD)",
+    "kind": "boolean",
+    "unit": null,
+    "value": false
+   },
+   {
+    "id": "3666",
+    "name": "Funksjoner",
+    "kind": "list",
+    "unit": null,
+    "value": [
+     "ERC (Feilgjenopprettingskontroll)",
+     "NAS-optimert"
+    ]
+   },
+   {
+    "id": "64013",
+    "name": "Lagringskapasitet",
+    "kind": "decimal",
+    "unit": "TB",
+    "value": 8
+   },
+   {
+    "id": "64014",
+    "name": "Pris/TB",
+    "kind": "decimal",
+    "unit": null,
+    "value": 493.75
+   },
+   {
+    "id": "76422",
+    "name": "Gjennomsnittlig tid mellom feil (MTBF)",
+    "kind": "integer",
+    "unit": "h",
+    "value": 1200000
+   },
+   {
+    "id": "95102",
+    "name": "Uopprettelige feil (URE)",
+    "kind": "string",
+    "unit": null,
+    "value": "1 per 10^15"
+   },
+   {
+    "id": "102637",
+    "name": "Innspillingsteknologi",
+    "kind": "string",
+    "unit": null,
+    "value": "CMR"
+   }
+  ]
+ }
+}
